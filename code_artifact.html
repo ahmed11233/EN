@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قصتي | تعلم الإنجليزية بالقصص الواقعية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo for Arabic, Inter & Lora for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        ar: ['Cairo', 'sans-serif'],
+                        en: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FAF8F5',
+                        paper: '#FFFFFF',
+                        darkBg: '#0F172A',
+                        darkCard: '#1E293B',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Interlinear Word Block Styling */
+        .word-block {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            margin: 0.2rem 0.22rem 0.55rem 0.22rem;
+            padding: 0.15rem 0.3rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            vertical-align: bottom;
+            user-select: none;
+            border: 1.5px solid transparent;
+        }
+
+        .word-block:hover {
+            background-color: rgba(13, 148, 136, 0.1);
+            border-color: rgba(13, 148, 136, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .dark .word-block:hover {
+            background-color: rgba(45, 212, 191, 0.15);
+            border-color: rgba(45, 212, 191, 0.3);
+        }
+
+        .word-block .ar-word {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.68em;
+            line-height: 1.25;
+            font-weight: 600;
+            color: #0F766E;
+            margin-bottom: 0.15rem;
+            white-space: nowrap;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .dark .word-block .ar-word {
+            color: #5EEAD4;
+        }
+
+        .hide-translations .word-block .ar-word {
+            opacity: 0;
+            transform: translateY(4px);
+            pointer-events: none;
+        }
+
+        .hide-translations .word-block:hover .ar-word {
+            opacity: 0.85;
+            transform: translateY(0);
+        }
+
+        .word-block .en-word {
+            font-family: 'Lora', 'Inter', serif;
+            font-size: 1em;
+            line-height: 1.3;
+            font-weight: 500;
+            color: #1E293B;
+        }
+
+        .dark .word-block .en-word {
+            color: #F1F5F9;
+        }
+
+        /* Active Highlighting for Speech (Karaoke) */
+        .word-block.speaking-word {
+            background-color: #FEF08A !important;
+            border-color: #EAB308 !important;
+            transform: scale(1.07) translateY(-2px);
+            box-shadow: 0 4px 12px rgba(234, 179, 8, 0.25);
+            z-index: 10;
+        }
+
+        .dark .word-block.speaking-word {
+            background-color: #0F766E !important;
+            border-color: #2DD4BF !important;
+            box-shadow: 0 4px 14px rgba(45, 212, 191, 0.35);
+        }
+
+        .word-block.speaking-word .en-word {
+            color: #0F172A !important;
+            font-weight: 700;
+        }
+
+        .dark .word-block.speaking-word .en-word {
+            color: #FFFFFF !important;
+        }
+
+        .word-block.speaking-word .ar-word {
+            color: #854D0E !important;
+        }
+
+        .dark .word-block.speaking-word .ar-word {
+            color: #CCFBF1 !important;
+        }
+
+        /* Saved word indicator */
+        .word-block.saved-word .en-word {
+            border-bottom: 2px dotted #6366F1;
+        }
+
+        /* Active Paragraph Highlight (Fallback) */
+        .story-paragraph.active-para {
+            background-color: rgba(99, 102, 241, 0.04);
+            border-right: 4px solid #6366F1;
+        }
+
+        .dark .story-paragraph.active-para {
+            background-color: rgba(129, 140, 248, 0.08);
+            border-right: 4px solid #818CF8;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        /* Toast Animation */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-enter {
+            animation: slideUpFade 0.25s ease-out forwards;
+        }
+
+        /* Pulse dot for live speaking */
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .pulse-dot::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: #14B8A6;
+            animation: pulseRing 1.4s infinite;
+        }
+
+        /* Red pulsing dot for active recording */
+        @keyframes recPulse {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        .rec-dot::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: #EF4444;
+            animation: recPulse 1.2s infinite;
+        }
+
+        /* Diff Word Feedback Styling */
+        .diff-word-correct {
+            display: inline-block;
+            color: #047857;
+            background-color: rgba(16, 185, 129, 0.1);
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.4rem;
+            margin: 0.15rem 0.15rem;
+            font-family: 'Lora', 'Inter', serif;
+            font-weight: 500;
+        }
+        .dark .diff-word-correct {
+            color: #6EE7B7;
+            background-color: rgba(16, 185, 129, 0.15);
+        }
+
+        .diff-word-wrong {
+            display: inline-block;
+            color: #DC2626;
+            background-color: rgba(239, 68, 68, 0.12);
+            border-bottom: 2px solid #EF4444;
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.4rem;
+            margin: 0.15rem 0.15rem;
+            font-family: 'Lora', 'Inter', serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .diff-word-wrong:hover {
+            background-color: rgba(239, 68, 68, 0.22);
+            transform: translateY(-1px);
+        }
+        .dark .diff-word-wrong {
+            color: #FCA5A5;
+            background-color: rgba(239, 68, 68, 0.22);
+            border-bottom-color: #F87171;
+        }
+        .diff-word-wrong.speaking-word {
+            background-color: #FEF08A !important;
+            color: #854D0E !important;
+            border-color: #EAB308 !important;
+            transform: scale(1.06);
+        }
+    </style>
+</head>
+<body class="bg-cream text-slate-800 dark:bg-darkBg dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-darkCard/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-l from-teal-600 to-indigo-600 dark:from-teal-400 dark:to-indigo-400 bg-clip-text text-transparent leading-tight">
+                        قصتي
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">تعلم الإنجليزية بالقصص الواقعية</p>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Vocabulary Bank Button -->
+                <button onclick="openVocabDrawer()" class="relative flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition font-semibold text-xs sm:text-sm">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                    </svg>
+                    <span class="hidden sm:inline">بنك الكلمات</span>
+                    <span id="vocabBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold bg-indigo-600 text-white rounded-full">0</span>
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleDarkMode()" title="تبديل الوضع الليلي" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- HOME VIEW: Story Library -->
+        <section id="homeView" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-teal-600 via-teal-700 to-indigo-800 text-white p-6 sm:p-10 shadow-lg">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold mb-4">
+                        ✨ طريقة طبيعية وممتعة للتعلم
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold leading-snug mb-3">
+                        اقرأ، استمع، وتعلّم الإنجليزية كلمةً بكلمة
+                    </h2>
+                    <p class="text-teal-50/90 text-sm sm:text-base leading-relaxed mb-6">
+                        اختر قصة واقعية تناسب مستواك، وستجد الترجمة العربية فوق كل كلمة مباشرةً، مع نطق صوتي واضح وإمكانية الضغط على أي كلمة لسماعها وحفظها في بنك كلماتك الخاص.
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-xs sm:text-sm font-medium">
+                        <span class="px-3 py-1.5 rounded-xl bg-white/15">🎧 نطق صوتي واضح</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-white/15">📝 ترجمة فوق كل كلمة</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-white/15">🧠 اختبار فهم تفاعلي</span>
+                    </div>
+                </div>
+                <!-- Decorative circles -->
+                <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute left-20 top-0 w-40 h-40 rounded-full bg-indigo-400/20 blur-xl"></div>
+            </div>
+
+            <!-- Level Filter Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                    <span>📚</span> مكتبة القصص الواقعية
+                </h3>
+                <div class="flex flex-wrap gap-2" id="levelFilters">
+                    <button onclick="filterStories('all')" data-filter="all" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-teal-600 text-white shadow-sm transition">الكل (4)</button>
+                    <button onclick="filterStories('beginner')" data-filter="beginner" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white dark:bg-darkCard text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-400 transition">مبتدئ</button>
+                    <button onclick="filterStories('intermediate')" data-filter="intermediate" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white dark:bg-darkCard text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-400 transition">متوسط</button>
+                    <button onclick="filterStories('advanced')" data-filter="advanced" class="filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white dark:bg-darkCard text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-400 transition">متقدم</button>
+                </div>
+            </div>
+
+            <!-- Stories Grid -->
+            <div id="storiesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- READER VIEW: Interactive Story -->
+        <section id="readerView" class="hidden space-y-5">
+            <!-- Top Navigation & Story Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="goHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-darkCard border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition font-semibold text-sm shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                    العودة للقصص
+                </button>
+
+                <!-- Mode Switcher: Read vs Quiz -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 border border-slate-300/50 dark:border-slate-700">
+                    <button id="tabRead" onclick="switchReaderTab('read')" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-darkCard text-teal-700 dark:text-teal-400 shadow-sm transition">
+                        📖 قراءة واستماع
+                    </button>
+                    <button id="tabQuiz" onclick="switchReaderTab('quiz')" class="px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                        🧠 اختبر فهمك
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audio Control Bar (Sticky inside reader) -->
+            <div id="audioPanel" class="sticky top-[72px] z-30 bg-white/95 dark:bg-darkCard/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-700 shadow-md p-3.5 sm:p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- Play / Pause / Stop / Replay Controls -->
+                    <div class="flex items-center gap-2">
+                        <button id="playPauseBtn" onclick="togglePlayPause()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition active:scale-95">
+                            <svg id="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                            </svg>
+                            <span id="playPauseLabel">استماع للقصة</span>
+                        </button>
+
+                        <button onclick="stopAudio()" title="إيقاف" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400 transition">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 6h12v12H6z"/>
+                            </svg>
+                        </button>
+
+                        <button onclick="replayAudio()" title="إعادة من البداية" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-teal-50 hover:text-teal-600 dark:hover:bg-teal-900/30 dark:hover:text-teal-400 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </button>
+
+                        <span id="speakingIndicator" class="hidden items-center gap-2 text-xs font-bold text-teal-600 dark:text-teal-400 mr-1">
+                            <span class="relative w-2.5 h-2.5 rounded-full bg-teal-500 pulse-dot"></span>
+                            جارٍ القراءة...
+                        </span>
+                    </div>
+
+                    <!-- Speed & Voice Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Speed buttons -->
+                        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold" dir="ltr">
+                            <button onclick="setSpeed(0.6)" data-speed="0.6" class="speed-btn px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition">0.6x</button>
+                            <button onclick="setSpeed(0.8)" data-speed="0.8" class="speed-btn px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition">0.8x</button>
+                            <button onclick="setSpeed(1.0)" data-speed="1.0" class="speed-btn px-2 py-1 rounded-lg bg-white dark:bg-darkCard text-teal-700 dark:text-teal-400 shadow-sm transition">1.0x</button>
+                            <button onclick="setSpeed(1.2)" data-speed="1.2" class="speed-btn px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition">1.2x</button>
+                        </div>
+
+                        <!-- Voice selector -->
+                        <select id="voiceSelect" onchange="handleVoiceChange()" class="max-w-[170px] sm:max-w-[200px] text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500" dir="ltr">
+                            <option value="">جاري تحميل الأصوات...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Reading Toggles Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-700/70 text-xs sm:text-sm">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="toggleWordTransBtn" onclick="toggleWordTranslations()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 font-semibold hover:bg-teal-100 dark:hover:bg-teal-900/50 transition">
+                            <span id="wordTransIcon">👁️</span>
+                            <span id="wordTransText">إخفاء ترجمة الكلمات</span>
+                        </button>
+
+                        <button id="toggleFullTransBtn" onclick="toggleFullTranslation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+                            <span>🌍</span>
+                            <span id="fullTransText">إظهار الترجمة الكاملة للقصة</span>
+                        </button>
+                    </div>
+
+                    <!-- Font Size Controls -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-slate-500 dark:text-slate-400 text-xs font-medium">حجم الخط:</span>
+                        <button onclick="changeFontSize(-1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-slate-700 dark:text-slate-200 transition">A-</button>
+                        <button onclick="changeFontSize(1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-slate-700 dark:text-slate-200 transition">A+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story Paper Container -->
+            <div id="readContent" class="bg-paper dark:bg-darkCard rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-5 sm:p-10 space-y-6">
+                <!-- Story Title Header -->
+                <div class="text-center border-b border-slate-100 dark:border-slate-700/80 pb-6 space-y-2">
+                    <div id="storyMeta" class="flex items-center justify-center gap-2 text-xs font-bold"></div>
+                    <h2 id="storyTitleEn" class="text-2xl sm:text-4xl font-bold font-serif text-slate-900 dark:text-white" dir="ltr"></h2>
+                    <p id="storyTitleAr" class="text-base sm:text-lg font-semibold text-teal-600 dark:text-teal-400"></p>
+                    <p class="text-xs text-slate-400 dark:text-slate-500 pt-1">
+                        💡 اضغط على أي كلمة إنجليزية لسماع نطقها فوراً مباشرةً بدون أي نوافذ
+                    </p>
+                </div>
+
+                <!-- Story Paragraphs (Interlinear) -->
+                <div id="storyBody" class="space-y-6" style="font-size: 20px;">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Quiz Container -->
+            <div id="quizContent" class="hidden bg-paper dark:bg-darkCard rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-5 sm:p-8 space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-4">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">🧠 اختبر فهمك للقصة</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">أجب عن الأسئلة التالية للتأكد من فهمك لأحداث القصة.</p>
+                    </div>
+                    <span id="quizScoreBadge" class="hidden px-4 py-1.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300 font-bold text-sm"></span>
+                </div>
+                <div id="quizQuestions" class="space-y-6">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Selected Word Action Popover / Modal -->
+    <div id="wordModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4" onclick="closeWordModal(event)">
+        <div class="w-full max-w-sm bg-white dark:bg-darkCard rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between">
+                <div>
+                    <span class="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">تفاصيل الكلمة</span>
+                    <h4 id="modalEnWord" class="text-3xl font-bold font-serif text-slate-900 dark:text-white mt-0.5" dir="ltr"></h4>
+                    <p id="modalArWord" class="text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1"></p>
+                </div>
+                <button onclick="closeWordModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="speakModalWord()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    استماع للنطق
+                </button>
+                <button id="modalSaveBtn" onclick="toggleSaveModalWord()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 font-bold text-sm transition active:scale-95">
+                    <span id="modalSaveIcon">🔖</span>
+                    <span id="modalSaveText">حفظ في بنكي</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vocabulary Bank Drawer -->
+    <div id="vocabDrawer" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px]" onclick="closeVocabDrawer(event)">
+        <div class="absolute inset-y-0 left-0 w-full max-w-md bg-white dark:bg-darkCard shadow-2xl border-r border-slate-200 dark:border-slate-700 flex flex-col" onclick="event.stopPropagation()">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span>🔖</span> بنك الكلمات الخاص بي
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">الكلمات التي حفظتها من القصص للمراجعة السريعة</p>
+                </div>
+                <button onclick="closeVocabDrawer()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="vocabList" class="flex-1 overflow-y-auto p-5 space-y-3">
+                <!-- Populated via JS -->
+            </div>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50">
+                <button onclick="clearAllVocab()" class="text-xs font-bold text-red-600 dark:text-red-400 hover:underline px-2 py-1">
+                    مسح الكل
+                </button>
+                <span id="vocabDrawerCount" class="text-xs font-bold text-slate-500 dark:text-slate-400"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-xl toast-enter"></div>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+        صُمّم بحب لمساعدتك على إتقان اللغة الإنجليزية بطريقة طبيعية وممتعة ✨
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. STORIES DATA (Interlinear word-by-word)
+        // ==========================================
+        const STORIES = [
+            {
+                id: 'coffee-shop',
+                titleEn: 'A Morning at the Coffee Shop',
+                titleAr: 'صباح في المقهى',
+                level: 'beginner',
+                levelAr: 'مبتدئ',
+                readTime: '3 دقائق',
+                emoji: '☕',
+                color: 'from-amber-500 to-orange-600',
+                description: 'قصة يومية بسيطة عن طلب القهوة في الصباح والتحدث بود مع الباريستا.',
+                paragraphs: [
+                    {
+                        fullAr: 'في صباح يوم الاثنين المشرق، دخل سامي إلى مقهى صغير بالقرب من مكتبه. كانت رائحة القهوة الطازجة دافئة وجميلة جداً.',
+                        words: [
+                            ['On', 'في'], ['a', ''], ['bright', 'مشرق'], ['Monday', 'الاثنين'], ['morning,', 'صباح'],
+                            ['Sami', 'سامي'], ['walked', 'مشى/دخل'], ['into', 'إلى'], ['a', ''], ['small', 'صغير'],
+                            ['coffee', 'قهوة'], ['shop', 'مقهى'], ['near', 'بالقرب'], ['his', 'من'], ['office.', 'مكتبه.'],
+                            ['The', ''], ['smell', 'رائحة'], ['of', ''], ['fresh', 'طازجة'], ['coffee', 'القهوة'],
+                            ['was', 'كانت'], ['warm', 'دافئة'], ['and', 'و'], ['wonderful.', 'رائعة.']
+                        ]
+                    },
+                    {
+                        fullAr: 'ابتسم الباريستا الودود وقال: "صباح الخير! ماذا تود أن تشرب اليوم؟" فكّر سامي للحظة ثم ردّ بأدب.',
+                        words: [
+                            ['The', ''], ['friendly', 'الودود'], ['barista', 'الباريستا'], ['smiled', 'ابتسم'], ['and', 'و'],
+                            ['said,', 'قال:'], ['"Good', 'صباح'], ['morning!', 'الخير!'], ['What', 'ماذا'], ['can', 'يمكنني'],
+                            ['I', 'أن'], ['get', 'أحضر'], ['you', 'لك'], ['today?"', 'اليوم؟"'],
+                            ['Sami', 'سامي'], ['thought', 'فكّر'], ['for', 'لـ'], ['a', ''], ['moment', 'لحظة'],
+                            ['and', 'و'], ['replied', 'ردّ'], ['politely.', 'بأدب.']
+                        ]
+                    },
+                    {
+                        fullAr: '"أريد كوباً كبيراً من اللاتيه مع قليل من السكر، من فضلك." جهّز الباريستا المشروب بسرعة وكتب اسمه على الكوب. شكره سامي وبدأ يومه بابتسامة.',
+                        words: [
+                            ['"I', '"أريد'], ['would', ''], ['like', ''], ['a', ''], ['large', 'كبير'], ['latte', 'لاتيه'],
+                            ['with', 'مع'], ['a', ''], ['little', 'قليل'], ['sugar,', 'سكر،'], ['please."', 'من فضلك."'],
+                            ['The', ''], ['barista', 'الباريستا'], ['prepared', 'جهّز'], ['the', ''], ['drink', 'المشروب'],
+                            ['quickly', 'بسرعة'], ['and', 'و'], ['wrote', 'كتب'], ['his', ''], ['name', 'اسمه'],
+                            ['on', 'على'], ['the', ''], ['cup.', 'الكوب.'],
+                            ['Sami', 'سامي'], ['thanked', 'شكره'], ['him', ''], ['and', 'و'], ['started', 'بدأ'],
+                            ['his', ''], ['day', 'يومه'], ['with', 'بـ'], ['a', ''], ['smile.', 'ابتسامة.']
+                        ]
+                    }
+                ],
+                quiz: [
+                    {
+                        q: 'أين كان يقع المقهى الذي دخله سامي؟',
+                        options: ['بجانب منزله', 'بالقرب من مكتبه', 'في المطار'],
+                        answer: 1
+                    },
+                    {
+                        q: 'ماذا طلب سامي من الباريستا؟',
+                        options: ['شاي أخضر بالنعناع', 'كوب قهوة سوداء باردة', 'لاتيه كبير مع قليل من السكر'],
+                        answer: 2
+                    },
+                    {
+                        q: 'كيف كان شعور سامي عندما بدأ يومه؟',
+                        options: ['مبتسماً وسعيداً', 'متعباً وغاضباً', 'متوتراً'],
+                        answer: 0
+                    }
+                ]
+            },
+            {
+                id: 'lost-in-city',
+                titleEn: 'Lost in a New City',
+                titleAr: 'تائه في مدينة جديدة',
+                level: 'beginner',
+                levelAr: 'مبتدئ',
+                readTime: '4 دقائق',
+                emoji: '🚌',
+                color: 'from-sky-500 to-blue-600',
+                description: 'كيف تسأل عن الاتجاهات وتستقل الحافلة بلباقة عند زيارة مدينة جديدة لأول مرة.',
+                paragraphs: [
+                    {
+                        fullAr: 'سافرت ليلى إلى لندن للمرة الأولى. أرادت أن تزور المتحف البريطاني، لكنها لم تعرف أي حافلة يجب أن تركب.',
+                        words: [
+                            ['Layla', 'ليلى'], ['traveled', 'سافرت'], ['to', 'إلى'], ['London', 'لندن'], ['for', 'لـ'],
+                            ['the', ''], ['first', 'أول'], ['time.', 'مرة.'],
+                            ['She', 'هي'], ['wanted', 'أرادت'], ['to', 'أن'], ['visit', 'تزور'], ['the', ''],
+                            ['British', 'البريطاني'], ['Museum,', 'المتحف،'], ['but', 'لكن'], ['she', 'هي'],
+                            ['did', 'لم'], ['not', ''], ['know', 'تعرف'], ['which', 'أي'], ['bus', 'حافلة'],
+                            ['to', 'أن'], ['take.', 'تركب.']
+                        ]
+                    },
+                    {
+                        fullAr: 'اقتربت من امرأة تقف عند محطة الحافلة وسألتها: "عفواً، هل هذه الحافلة تذهب إلى المتحف؟"',
+                        words: [
+                            ['She', 'هي'], ['walked', 'اقتربت'], ['to', 'من'], ['a', ''], ['woman', 'امرأة'],
+                            ['standing', 'تقف'], ['at', 'عند'], ['the', ''], ['bus', 'الحافلة'], ['stop', 'محطة'],
+                            ['and', 'و'], ['asked,', 'سألت:'], ['"Excuse', '"عفواً،'], ['me,', ''], ['does', 'هل'],
+                            ['this', 'هذه'], ['bus', 'الحافلة'], ['go', 'تذهب'], ['to', 'إلى'], ['the', ''], ['museum?"', 'المتحف؟"']
+                        ]
+                    },
+                    {
+                        fullAr: 'ابتسمت المرأة وأشارت عبر الشارع وقالت: "لا، خذي الحافلة رقم أربعة عشر من الجانب الآخر. إنها على بعد ثلاث محطات فقط." شعرت ليلى براحة كبيرة وشكرتها.',
+                        words: [
+                            ['The', ''], ['woman', 'المرأة'], ['smiled', 'ابتسمت'], ['and', 'و'], ['pointed', 'أشارت'],
+                            ['across', 'عبر'], ['the', ''], ['street.', 'الشارع.'],
+                            ['"No,', '"لا،'], ['take', 'خذي'], ['bus', 'حافلة'], ['number', 'رقم'], ['fourteen', '14'],
+                            ['from', 'من'], ['the', ''], ['other', 'الآخر'], ['side.', 'الجانب.'],
+                            ['It', 'إنها'], ['is', ''], ['only', 'فقط'], ['three', 'ثلاث'], ['stops', 'محطات'], ['away."', 'بعيدة."'],
+                            ['Layla', 'ليلى'], ['felt', 'شعرت'], ['relieved', 'بالراحة'], ['and', 'و'], ['thanked', 'شكرتها'], ['her.', '']
+                        ]
+                    }
+                ],
+                quiz: [
+                    {
+                        q: 'إلى أي مكان كانت ليلى تريد الذهاب؟',
+                        options: ['محطة القطار', 'المتحف البريطاني', 'مركز التسوق'],
+                        answer: 1
+                    },
+                    {
+                        q: 'ما رقم الحافلة التي نصحتها المرأة بركوبها؟',
+                        options: ['حافلة رقم 4', 'حافلة رقم 14', 'حافلة رقم 40'],
+                        answer: 1
+                    },
+                    {
+                        q: 'كم محطة تبعد الوجهة عن مكانهم؟',
+                        options: ['ثلاث محطات فقط', 'عشر محطات', 'محطة واحدة'],
+                        answer: 0
+                    }
+                ]
+            },
+            {
+                id: 'job-interview',
+                titleEn: 'The First Job Interview',
+                titleAr: 'أول مقابلة عمل',
+                level: 'intermediate',
+                levelAr: 'متوسط',
+                readTime: '5 دقائق',
+                emoji: '💼',
+                color: 'from-indigo-500 to-purple-600',
+                description: 'تجربة واقعية حول الاستعداد لمقابلة عمل والتغلب على التوتر بالإيجابية والثقة.',
+                paragraphs: [
+                    {
+                        fullAr: 'شعر عمر بالتوتر قبل أول مقابلة عمل له كمصمم جرافيك. راجع أعماله السابقة، وارتدى قميصاً أنيقاً، ووصل قبل الموعد بخمس عشرة دقيقة.',
+                        words: [
+                            ['Omar', 'عمر'], ['felt', 'شعر'], ['nervous', 'بالتوتر'], ['before', 'قبل'], ['his', ''],
+                            ['first', 'أول'], ['job', 'عمل'], ['interview', 'مقابلة'], ['as', 'كـ'], ['a', ''],
+                            ['graphic', 'جرافيك'], ['designer.', 'مصمم.'],
+                            ['He', 'هو'], ['reviewed', 'راجع'], ['his', ''], ['portfolio,', 'ملف أعماله،'], ['wore', 'ارتدى'],
+                            ['a', ''], ['neat', 'أنيقاً'], ['shirt,', 'قميصاً،'], ['and', 'و'], ['arrived', 'وصل'],
+                            ['fifteen', 'خمس عشرة'], ['minutes', 'دقيقة'], ['early.', 'مبكراً.']
+                        ]
+                    },
+                    {
+                        fullAr: 'عندما طلبت منه المديرة أن يتحدث عن نفسه، أخذ نفساً عميقاً. شرح شغفه بحل المشكلات وكيف يحب العمل الجماعي مع الآخرين.',
+                        words: [
+                            ['When', 'عندما'], ['the', ''], ['manager', 'المديرة'], ['asked', 'طلبت'], ['him', 'منه'],
+                            ['to', 'أن'], ['talk', 'يتحدث'], ['about', 'عن'], ['himself,', 'نفسه،'],
+                            ['he', 'هو'], ['took', 'أخذ'], ['a', ''], ['deep', 'عميقاً'], ['breath.', 'نفساً.'],
+                            ['He', 'هو'], ['explained', 'شرح'], ['his', ''], ['passion', 'شغفه'], ['for', 'بـ'],
+                            ['solving', 'حل'], ['problems', 'المشكلات'], ['and', 'و'], ['how', 'كيف'], ['much', ''],
+                            ['he', ''], ['enjoys', 'يحب'], ['teamwork.', 'العمل الجماعي.']
+                        ]
+                    },
+                    {
+                        fullAr: 'في نهاية المقابلة، ابتسمت المديرة وقالت: "نحن نقدر صدقك وأفكارك الإبداعية." في اليوم التالي، تلقى عمر رسالة إلكترونية ترحب به في الفريق.',
+                        words: [
+                            ['At', 'في'], ['the', ''], ['end', 'نهاية'], ['of', ''], ['the', ''], ['interview,', 'المقابلة،'],
+                            ['the', ''], ['manager', 'المديرة'], ['smiled', 'ابتسمت'], ['and', 'و'], ['said,', 'قالت:'],
+                            ['"We', '"نحن'], ['appreciate', 'نقدّر'], ['your', ''], ['honesty', 'صدقك'], ['and', 'و'],
+                            ['creative', 'الإبداعية'], ['ideas."', 'أفكارك."'],
+                            ['The', ''], ['next', 'التالي'], ['day,', 'اليوم،'], ['Omar', 'عمر'], ['received', 'تلقى'],
+                            ['an', ''], ['email', 'رسالة إلكترونية'], ['welcoming', 'ترحب'], ['him', 'به'],
+                            ['to', 'في'], ['the', ''], ['team.', 'الفريق.']
+                        ]
+                    }
+                ],
+                quiz: [
+                    {
+                        q: 'ما هي الوظيفة التي تقدم لها عمر؟',
+                        options: ['مهندس برمجيات', 'مصمم جرافيك', 'محاسب'],
+                        answer: 1
+                    },
+                    {
+                        q: 'متى وصل عمر إلى مقر المقابلة؟',
+                        options: ['متأخراً خمس دقائق', 'في الوقت تماماً', 'مبكراً بخمس عشرة دقيقة'],
+                        answer: 2
+                    },
+                    {
+                        q: 'ما الذي أعجب المديرة في عمر؟',
+                        options: ['صدقه وأفكاره الإبداعية', 'راتبه المنخفض', 'شهادته فقط'],
+                        answer: 0
+                    }
+                ]
+            },
+            {
+                id: 'unexpected-kindness',
+                titleEn: 'An Unexpected Kindness',
+                titleAr: 'لطف غير متوقع',
+                level: 'advanced',
+                levelAr: 'متقدم',
+                readTime: '6 دقائق',
+                emoji: '🤝',
+                color: 'from-teal-500 to-emerald-600',
+                description: 'قصة إنسانية دافئة في محطة القطار عن أثر المساعدة الصغيرة في يوم شاق وممطر.',
+                paragraphs: [
+                    {
+                        fullAr: 'في إحدى أمسيات الشتاء الممطرة، تعطل هاتف خالد فجأة بينما كان يقف في محطة القطار المزدحمة. أدرك بذعر أنه لا يملك نقوداً لشراء تذكرة العودة إلى المنزل.',
+                        words: [
+                            ['On', 'في'], ['a', ''], ['rainy', 'ممطرة'], ['winter', 'شتاء'], ['evening,', 'أمسية'],
+                            ['Khaled’s', 'خالد'], ['phone', 'هاتف'], ['suddenly', 'فجأة'], ['died', 'تعطل'],
+                            ['while', 'بينما'], ['he', 'كان'], ['stood', 'يقف'], ['at', 'في'], ['the', ''],
+                            ['crowded', 'المزدحمة'], ['train', 'القطار'], ['station.', 'محطة.'],
+                            ['He', 'هو'], ['realized', 'أدرك'], ['with', 'بـ'], ['panic', 'ذعر'], ['that', 'أنه'],
+                            ['he', ''], ['had', 'لا يملك'], ['no', ''], ['cash', 'نقوداً'], ['to', 'لـ'],
+                            ['buy', 'شراء'], ['a', ''], ['ticket', 'تذكرة'], ['home.', 'المنزل.']
+                        ]
+                    },
+                    {
+                        fullAr: 'قبل أن يصاب باليأس، لاحظ رجل مسن ارتباكه واقترب منه بهدوء. وبلا تردد، اشترى له تذكرة سفر وقال له: "كلنا نحتاج إلى يد عون أحياناً."',
+                        words: [
+                            ['Before', 'قبل'], ['he', 'أن'], ['could', ''], ['give', 'يستسلم'], ['up,', 'لليأس،'],
+                            ['an', ''], ['elderly', 'مسن'], ['man', 'رجل'], ['noticed', 'لاحظ'], ['his', ''],
+                            ['confusion', 'ارتباكه'], ['and', 'و'], ['approached', 'اقترب'], ['calmly.', 'بهدوء.'],
+                            ['Without', 'بلا'], ['hesitation,', 'تردد،'], ['he', 'هو'], ['bought', 'اشترى'], ['a', ''],
+                            ['return', 'عودة'], ['ticket', 'تذكرة'], ['and', 'و'], ['said,', 'قال:'],
+                            ['"We', '"كلنا'], ['all', ''], ['need', 'نحتاج'], ['a', ''], ['helping', 'عون'],
+                            ['hand', 'يد'], ['sometimes."', 'أحياناً."']
+                        ]
+                    },
+                    {
+                        fullAr: 'سأل خالد عن رقم هاتفه ليعيد له المال، لكن الرجل ابتسم قائلاً: "لا تردّ الجميل لي، بل اصنعه لشخص آخر يحتاج إليه." ظل ذلك الموقف ملهماً لخالد لسنوات طويلة.',
+                        words: [
+                            ['Khaled', 'خالد'], ['asked', 'سأل'], ['for', 'عن'], ['his', ''], ['number', 'رقمه'],
+                            ['to', 'لـ'], ['pay', 'يعيد'], ['him', 'له'], ['back,', 'المال،'],
+                            ['but', 'لكن'], ['the', ''], ['man', 'الرجل'], ['smiled,', 'ابتسم،'],
+                            ['"Don’t', '"لا'], ['pay', 'تردّ'], ['me', 'لي'], ['back—just', 'الجميل، بل'],
+                            ['pass', 'اصنعه'], ['it', ''], ['forward', 'لغيرك'], ['to', ''], ['someone', 'لشخص'],
+                            ['who', ''], ['needs', 'يحتاج'], ['it."', 'إليه."'],
+                            ['That', 'ذلك'], ['moment', 'الموقف'], ['inspired', 'ألهم'], ['Khaled', 'خالد'],
+                            ['for', 'لـ'], ['years.', 'لسنوات.']
+                        ]
+                    }
+                ],
+                quiz: [
+                    {
+                        q: 'ما المشكلة التي واجهها خالد في محطة القطار؟',
+                        options: ['فقد جواز سفره', 'تعطل هاتفه ولم يكن معه نقود', 'تأخر عن القطار الأخير'],
+                        answer: 1
+                    },
+                    {
+                        q: 'من ساعد خالد في تلك الأمسية الممطرة؟',
+                        options: ['شرطي المحطة', 'رجل مسن لطيف', 'زميله في العمل'],
+                        answer: 1
+                    },
+                    {
+                        q: 'ماذا طلب الرجل المسن من خالد بدلاً من إعادة المال؟',
+                        options: ['أن يساعد شخصاً آخر يحتاج للمساعدة', 'أن يكتب له رسالة شكر', 'أن يشتري له القهوة'],
+                        answer: 0
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. APP STATE
+        // ==========================================
+        let currentStory = null;
+        let currentFilter = 'all';
+        let showWordTrans = true;
+        let showFullTrans = false;
+        let fontSize = 20;
+        let savedVocab = JSON.parse(localStorage.getItem('qissati_vocab') || '[]');
+        let activeModalWord = null;
+
+        // Speech Synthesis State
+        const synth = window.speechSynthesis;
+        let voices = [];
+        let selectedVoice = null;
+        let speechRate = 1.0;
+        let isSpeaking = false;
+        let isPaused = false;
+        let currentUtterance = null;
+        let wordSpanMap = []; // Maps char indices to word DOM elements
+
+        // ==========================================
+        // 3. INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Apply saved theme
+            if (localStorage.getItem('qissati_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+            renderStoriesGrid();
+            updateVocabBadge();
+            initVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = initVoices;
+            }
+        });
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('qissati_theme', isDark ? 'dark' : 'light');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-enter');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        // ==========================================
+        // 4. VOICES & WEB SPEECH API
+        // ==========================================
+        function initVoices() {
+            const allVoices = synth.getVoices();
+            voices = allVoices.filter(v => v.lang && v.lang.startsWith('en'));
+
+            const select = document.getElementById('voiceSelect');
+            if (!voices.length) {
+                select.innerHTML = '<option value="">الصوت الافتراضي</option>';
+                return;
+            }
+
+            // Sort to prefer Google / Natural / US / UK voices
+            voices.sort((a, b) => {
+                const score = v => {
+                    let s = 0;
+                    const name = v.name.toLowerCase();
+                    if (name.includes('google')) s += 5;
+                    if (name.includes('natural') || name.includes('online')) s += 4;
+                    if (v.lang === 'en-US') s += 3;
+                    if (v.lang === 'en-GB') s += 2;
+                    return s;
+                };
+                return score(b) - score(a);
+            });
+
+            select.innerHTML = voices.map((v, idx) => {
+                const cleanName = v.name.replace('Microsoft ', '').replace('Desktop ', '').slice(0, 26);
+                return `<option value="${idx}">${cleanName} (${v.lang})</option>`;
+            }).join('');
+
+            selectedVoice = voices[0];
+        }
+
+        function handleVoiceChange() {
+            const idx = document.getElementById('voiceSelect').value;
+            if (voices[idx]) {
+                selectedVoice = voices[idx];
+                showToast('تم تغيير الصوت بنجاح');
+            }
+        }
+
+        function setSpeed(rate) {
+            speechRate = rate;
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                const isTarget = parseFloat(btn.dataset.speed) === rate;
+                btn.className = isTarget
+                    ? 'speed-btn px-2 py-1 rounded-lg bg-white dark:bg-darkCard text-teal-700 dark:text-teal-400 shadow-sm transition'
+                    : 'speed-btn px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 transition';
+            });
+            showToast(`سرعة القراءة: ${rate}x`);
+        }
+
+        function updatePlayUI(state) {
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const label = document.getElementById('playPauseLabel');
+            const indicator = document.getElementById('speakingIndicator');
+
+            if (state === 'playing') {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+                label.textContent = 'إيقاف مؤقت';
+                indicator.classList.remove('hidden');
+                indicator.classList.add('inline-flex');
+            } else if (state === 'paused') {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                label.textContent = 'استكمال القراءة';
+                indicator.classList.add('hidden');
+                indicator.classList.remove('inline-flex');
+            } else {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                label.textContent = 'استماع للقصة';
+                indicator.classList.add('hidden');
+                indicator.classList.remove('inline-flex');
+            }
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.speaking-word').forEach(el => el.classList.remove('speaking-word'));
+            document.querySelectorAll('.active-para').forEach(el => el.classList.remove('active-para'));
+        }
+
+        function togglePlayPause() {
+            if (!currentStory) return;
+            if (!synth) {
+                showToast('عذراً، متصفحك لا يدعم القراءة الصوتية');
+                return;
+            }
+
+            if (isSpeaking && !isPaused) {
+                synth.pause();
+                isPaused = true;
+                updatePlayUI('paused');
+            } else if (isSpeaking && isPaused) {
+                synth.resume();
+                isPaused = false;
+                updatePlayUI('playing');
+            } else {
+                playFullStory();
+            }
+        }
+
+        function stopAudio() {
+            synth.cancel();
+            isSpeaking = false;
+            isPaused = false;
+            clearHighlights();
+            updatePlayUI('stopped');
+        }
+
+        function replayAudio() {
+            stopAudio();
+            setTimeout(() => playFullStory(), 120);
+        }
+
+        function playFullStory() {
+            stopAudio();
+            if (!currentStory) return;
+
+            // Build combined text and track exact char ranges for karaoke highlighting
+            let fullText = '';
+            wordSpanMap = [];
+
+            currentStory.paragraphs.forEach((p, pIdx) => {
+                p.words.forEach((pair, wIdx) => {
+                    const cleanToken = pair[0];
+                    const start = fullText.length;
+                    fullText += cleanToken + ' ';
+                    wordSpanMap.push({
+                        start,
+                        end: start + cleanToken.length,
+                        id: `w-${pIdx}-${wIdx}`,
+                        pIdx
+                    });
+                });
+                fullText += ' ';
+            });
+
+            currentUtterance = new SpeechSynthesisUtterance(fullText);
+            currentUtterance.lang = 'en-US';
+            currentUtterance.rate = speechRate;
+            if (selectedVoice) currentUtterance.voice = selectedVoice;
+
+            currentUtterance.onstart = () => {
+                isSpeaking = true;
+                isPaused = false;
+                updatePlayUI('playing');
+            };
+
+            currentUtterance.onboundary = (event) => {
+                if (event.name === 'word') {
+                    const charIdx = event.charIndex;
+                    const match = wordSpanMap.find(m => charIdx >= m.start - 1 && charIdx <= m.end + 1);
+                    if (match) {
+                        clearHighlights();
+                        const wordEl = document.getElementById(match.id);
+                        if (wordEl) {
+                            wordEl.classList.add('speaking-word');
+                            wordEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                        const paraEl = document.getElementById(`para-${match.pIdx}`);
+                        if (paraEl) paraEl.classList.add('active-para');
+                    }
+                }
+            };
+
+            currentUtterance.onend = () => {
+                isSpeaking = false;
+                isPaused = false;
+                clearHighlights();
+                updatePlayUI('stopped');
+            };
+
+            currentUtterance.onerror = () => {
+                isSpeaking = false;
+                isPaused = false;
+                clearHighlights();
+                updatePlayUI('stopped');
+            };
+
+            synth.speak(currentUtterance);
+        }
+
+        function speakSingleWord(wordText, el) {
+            // Stop full story cleanly if speaking
+            if (isSpeaking) stopAudio();
+            synth.cancel();
+
+            const cleaned = wordText.replace(/["'“”.,!?;:()—]/g, '').trim();
+            if (!cleaned) return;
+
+            const utter = new SpeechSynthesisUtterance(cleaned);
+            utter.lang = 'en-US';
+            utter.rate = Math.min(speechRate, 0.95);
+            if (selectedVoice) utter.voice = selectedVoice;
+
+            clearHighlights();
+            if (el) el.classList.add('speaking-word');
+
+            utter.onend = () => {
+                if (el) el.classList.remove('speaking-word');
+            };
+            synth.speak(utter);
+        }
+
+        // ==========================================
+        // 5. STORIES LIBRARY & NAVIGATION
+        // ==========================================
+        function filterStories(level) {
+            currentFilter = level;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const active = btn.dataset.filter === level;
+                btn.className = active
+                    ? 'filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-teal-600 text-white shadow-sm transition'
+                    : 'filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white dark:bg-darkCard text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-400 transition';
+            });
+            renderStoriesGrid();
+        }
+
+        function renderStoriesGrid() {
+            const grid = document.getElementById('storiesGrid');
+            const list = currentFilter === 'all' ? STORIES : STORIES.filter(s => s.level === currentFilter);
+
+            const levelColors = {
+                beginner: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+                intermediate: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
+                advanced: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+            };
+
+            grid.innerHTML = list.map(story => `
+                <article onclick="openStory('${story.id}')" class="group cursor-pointer bg-white dark:bg-darkCard rounded-3xl border border-slate-200/80 dark:border-slate-700/80 p-5 sm:p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${story.color} flex items-center justify-center text-3xl shadow-md shrink-0 group-hover:scale-105 transition">
+                            ${story.emoji}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${levelColors[story.level]}">${story.levelAr}</span>
+                                <span class="text-xs text-slate-400 dark:text-slate-500 font-medium">⏱ ${story.readTime}</span>
+                            </div>
+                            <h4 class="text-lg font-bold font-serif text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition truncate" dir="ltr">
+                                ${story.titleEn}
+                            </h4>
+                            <p class="text-sm font-bold text-teal-600 dark:text-teal-400">${story.titleAr}</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${story.description}</p>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700/70">
+                        <span class="text-xs font-bold text-slate-400 dark:text-slate-500">${story.paragraphs.length} فقرات • ${story.quiz.length} أسئلة فهم</span>
+                        <span class="inline-flex items-center gap-1 text-sm font-bold text-teal-600 dark:text-teal-400 group-hover:translate-x-[-4px] transition">
+                            ابدأ القصة ←
+                        </span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function goHome() {
+            stopAudio();
+            currentStory = null;
+            document.getElementById('readerView').classList.add('hidden');
+            document.getElementById('homeView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openStory(id) {
+            currentStory = STORIES.find(s => s.id === id);
+            if (!currentStory) return;
+
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('readerView').classList.remove('hidden');
+            switchReaderTab('read');
+
+            // Header metadata
+            document.getElementById('storyMeta').innerHTML = `
+                <span class="px-3 py-1 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300">${currentStory.emoji} مستوى ${currentStory.levelAr}</span>
+                <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">⏱ ${currentStory.readTime}</span>
+            `;
+            document.getElementById('storyTitleEn').textContent = currentStory.titleEn;
+            document.getElementById('storyTitleAr').textContent = currentStory.titleAr;
+
+            renderStoryBody();
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderStoryBody() {
+            const container = document.getElementById('storyBody');
+            container.style.fontSize = fontSize + 'px';
+            if (!showWordTrans) {
+                container.classList.add('hide-translations');
+            } else {
+                container.classList.remove('hide-translations');
+            }
+
+            container.innerHTML = currentStory.paragraphs.map((p, pIdx) => {
+                const wordsHtml = p.words.map((pair, wIdx) => {
+                    const en = pair[0];
+                    const ar = pair[1] || '&nbsp;';
+                    const cleanEn = en.replace(/["'“”.,!?;:()—]/g, '').trim().toLowerCase();
+                    const isSaved = savedVocab.some(v => v.en.toLowerCase() === cleanEn);
+                    const safeEn = en.replace(/'/g, "\\'");
+                    const safeAr = pair[1].replace(/'/g, "\\'");
+
+                    return `<span id="w-${pIdx}-${wIdx}" class="word-block ${isSaved ? 'saved-word' : ''}" onclick="handleWordClick(this, '${safeEn}', '${safeAr}')">
+                        <span class="ar-word">${ar}</span>
+                        <span class="en-word">${en}</span>
+                    </span>`;
+                }).join('');
+
+                return `
+                    <div id="para-${pIdx}" class="story-paragraph p-4 sm:p-5 rounded-2xl bg-slate-50/60 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-700/50 transition-all">
+                        <div class="leading-loose" dir="ltr">
+                            ${wordsHtml}
+                        </div>
+                        <div class="full-ar-trans ${showFullTrans ? 'block' : 'hidden'} mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-700 text-sm sm:text-base font-medium text-indigo-900 dark:text-indigo-200 leading-relaxed">
+                            <span class="inline-block text-xs font-bold text-indigo-600 dark:text-indigo-400 ml-1">الترجمة الكاملة:</span>
+                            ${p.fullAr}
+                        </div>
+
+                        <!-- Interactive Practice Action Buttons -->
+                        <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-wrap items-center gap-2">
+                            <button onclick="togglePracticePanel(${pIdx}, 'write')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-darkCard border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-teal-400 hover:text-teal-700 dark:hover:text-teal-400 text-xs sm:text-sm font-bold shadow-sm transition">
+                                <span>✍️</span> تدريب الكتابة
+                            </button>
+                            <button onclick="togglePracticePanel(${pIdx}, 'speak')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-darkCard border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400 text-xs sm:text-sm font-bold shadow-sm transition">
+                                <span>🎤</span> تسجيل بصوتي
+                            </button>
+                        </div>
+
+                        <!-- Write & Check Panel -->
+                        <div id="write-panel-${pIdx}" class="hidden mt-3 p-4 rounded-2xl bg-white dark:bg-darkCard border border-teal-200 dark:border-teal-800/60 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs sm:text-sm font-bold text-teal-700 dark:text-teal-400">✍️ اكتب الفقرة بالإنجليزية ثم اضغط إرسال وتصحيح:</span>
+                                <button onclick="togglePracticePanel(${pIdx}, 'write')" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">إغلاق ✕</button>
+                            </div>
+                            <textarea id="write-input-${pIdx}" rows="3" dir="ltr" placeholder="Type the paragraph in English here..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-white font-serif text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y"></textarea>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="checkWrittenParagraph(${pIdx})" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                                    إرسال وتصحيح ✅
+                                </button>
+                                <button onclick="document.getElementById('write-input-${pIdx}').value=''; document.getElementById('write-result-${pIdx}').innerHTML=''; document.getElementById('write-result-${pIdx}').classList.add('hidden');" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs sm:text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                                    مسح
+                                </button>
+                            </div>
+                            <div id="write-result-${pIdx}" class="hidden pt-2"></div>
+                        </div>
+
+                        <!-- Speak & Check Panel -->
+                        <div id="speak-panel-${pIdx}" class="hidden mt-3 p-4 rounded-2xl bg-white dark:bg-darkCard border border-rose-200 dark:border-rose-800/60 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400">🎤 اقرأ الفقرة بصوت واضح لتصحيح نطقك:</span>
+                                <button onclick="closeSpeakPanel(${pIdx})" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">إغلاق ✕</button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="rec-start-${pIdx}" onclick="startRecording(${pIdx})" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                                    <span>🎙️</span> ابدأ التسجيل
+                                </button>
+                                <button id="rec-stop-${pIdx}" onclick="stopAndCheckRecording(${pIdx})" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-200 dark:text-slate-900 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                                    <span>⏹️</span> إيقاف والتصحيح
+                                </button>
+                                <span id="rec-indicator-${pIdx}" class="hidden items-center gap-2 text-xs font-bold text-rose-600 dark:text-rose-400 mr-1">
+                                    <span class="relative w-2.5 h-2.5 rounded-full bg-rose-500 rec-dot"></span>
+                                    جاري الاستماع لصوتك...
+                                </span>
+                            </div>
+                            <div id="rec-transcript-box-${pIdx}" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm font-serif text-slate-700 dark:text-slate-200 leading-relaxed" dir="ltr"></div>
+                            <div id="speak-result-${pIdx}" class="hidden pt-2"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchReaderTab(tab) {
+            const readContent = document.getElementById('readContent');
+            const quizContent = document.getElementById('quizContent');
+            const audioPanel = document.getElementById('audioPanel');
+            const tabRead = document.getElementById('tabRead');
+            const tabQuiz = document.getElementById('tabQuiz');
+
+            if (tab === 'read') {
+                readContent.classList.remove('hidden');
+                audioPanel.classList.remove('hidden');
+                quizContent.classList.add('hidden');
+                tabRead.className = 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-darkCard text-teal-700 dark:text-teal-400 shadow-sm transition';
+                tabQuiz.className = 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+            } else {
+                stopAudio();
+                readContent.classList.add('hidden');
+                audioPanel.classList.add('hidden');
+                quizContent.classList.remove('hidden');
+                tabQuiz.className = 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-darkCard text-teal-700 dark:text-teal-400 shadow-sm transition';
+                tabRead.className = 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+            }
+        }
+
+        // ==========================================
+        // 6. READING TOGGLES
+        // ==========================================
+        function toggleWordTranslations() {
+            showWordTrans = !showWordTrans;
+            const body = document.getElementById('storyBody');
+            const text = document.getElementById('wordTransText');
+            const icon = document.getElementById('wordTransIcon');
+
+            if (showWordTrans) {
+                body.classList.remove('hide-translations');
+                text.textContent = 'إخفاء ترجمة الكلمات';
+                icon.textContent = '👁️';
+            } else {
+                body.classList.add('hide-translations');
+                text.textContent = 'إظهار ترجمة الكلمات';
+                icon.textContent = '🙈';
+            }
+        }
+
+        function toggleFullTranslation() {
+            showFullTrans = !showFullTrans;
+            document.querySelectorAll('.full-ar-trans').forEach(el => {
+                el.classList.toggle('hidden', !showFullTrans);
+                el.classList.toggle('block', showFullTrans);
+            });
+            document.getElementById('fullTransText').textContent = showFullTrans
+                ? 'إخفاء الترجمة الكاملة للقصة'
+                : 'إظهار الترجمة الكاملة للقصة';
+        }
+
+        function changeFontSize(delta) {
+            fontSize = Math.min(30, Math.max(15, fontSize + delta * 2));
+            document.getElementById('storyBody').style.fontSize = fontSize + 'px';
+        }
+
+        // ==========================================
+        // 7. WORD MODAL & VOCABULARY BANK
+        // ==========================================
+        function handleWordClick(el, en, ar) {
+            // Speak immediately with a subtle highlight and no popup modal
+            speakSingleWord(en, el);
+        }
+
+        function closeWordModal() {
+            const modal = document.getElementById('wordModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function toggleSaveModalWord() {
+            if (!activeModalWord) return;
+            const idx = savedVocab.findIndex(v => v.en.toLowerCase() === activeModalWord.en.toLowerCase());
+            if (idx > -1) {
+                savedVocab.splice(idx, 1);
+                showToast('تمت إزالة الكلمة من بنكك');
+            } else {
+                savedVocab.unshift({
+                    en: activeModalWord.en,
+                    ar: activeModalWord.ar,
+                    storyTitle: currentStory ? currentStory.titleAr : ''
+                });
+                showToast('تم حفظ الكلمة في بنك كلماتك ✨');
+            }
+            localStorage.setItem('qissati_vocab', JSON.stringify(savedVocab));
+            updateVocabBadge();
+            updateModalSaveBtn();
+            if (currentStory) renderStoryBody();
+        }
+
+        function updateVocabBadge() {
+            document.getElementById('vocabBadge').textContent = savedVocab.length;
+        }
+
+        function openVocabDrawer() {
+            const drawer = document.getElementById('vocabDrawer');
+            drawer.classList.remove('hidden');
+            renderVocabList();
+        }
+
+        function closeVocabDrawer() {
+            document.getElementById('vocabDrawer').classList.add('hidden');
+        }
+
+        function renderVocabList() {
+            const list = document.getElementById('vocabList');
+            document.getElementById('vocabDrawerCount').textContent = `${savedVocab.length} كلمة محفوظة`;
+
+            if (!savedVocab.length) {
+                list.innerHTML = `
+                    <div class="text-center py-12 space-y-2 text-slate-400 dark:text-slate-500">
+                        <div class="text-4xl">📭</div>
+                        <p class="font-bold">بنك كلماتك فارغ حالياً</p>
+                        <p class="text-xs">اضغط على أي كلمة داخل القصص لحفظها هنا ومراجعتها لاحقاً.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = savedVocab.map((item, idx) => `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                    <div>
+                        <div class="font-bold font-serif text-lg text-slate-900 dark:text-white" dir="ltr">${item.en}</div>
+                        <div class="text-sm font-bold text-teal-600 dark:text-teal-400">${item.ar}</div>
+                        ${item.storyTitle ? `<div class="text-[11px] text-slate-400 mt-0.5">من قصة: ${item.storyTitle}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="speakSingleWord('${item.en.replace(/'/g, "\\'")}', null)" title="استماع" class="p-2 rounded-xl bg-teal-50 dark:bg-teal-900/40 text-teal-600 dark:text-teal-300 hover:bg-teal-100 transition">
+                            🔊
+                        </button>
+                        <button onclick="removeVocabItem(${idx})" title="حذف" class="p-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-500 hover:bg-red-100 transition">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeVocabItem(idx) {
+            savedVocab.splice(idx, 1);
+            localStorage.setItem('qissati_vocab', JSON.stringify(savedVocab));
+            updateVocabBadge();
+            renderVocabList();
+            if (currentStory) renderStoryBody();
+        }
+
+        function clearAllVocab() {
+            if (!savedVocab.length) return;
+            savedVocab = [];
+            localStorage.setItem('qissati_vocab', JSON.stringify(savedVocab));
+            updateVocabBadge();
+            renderVocabList();
+            if (currentStory) renderStoryBody();
+            showToast('تم مسح بنك الكلمات');
+        }
+
+        // ==========================================
+        // 8. COMPREHENSION QUIZ
+        // ==========================================
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            quizAnswers = {};
+            const container = document.getElementById('quizQuestions');
+            const badge = document.getElementById('quizScoreBadge');
+            badge.classList.add('hidden');
+
+            container.innerHTML = currentStory.quiz.map((item, qIdx) => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 space-y-3">
+                    <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                        <span class="text-teal-600 dark:text-teal-400 ml-1">${qIdx + 1}.</span> ${item.q}
+                    </h4>
+                    <div class="grid grid-cols-1 gap-2">
+                        ${item.options.map((opt, oIdx) => `
+                            <button id="q-${qIdx}-o-${oIdx}" onclick="answerQuiz(${qIdx}, ${oIdx})" class="quiz-opt-${qIdx} text-right px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-darkCard hover:border-teal-400 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function answerQuiz(qIdx, oIdx) {
+            if (quizAnswers[qIdx] !== undefined) return;
+            quizAnswers[qIdx] = oIdx;
+
+            const correct = currentStory.quiz[qIdx].answer;
+            document.querySelectorAll(`.quiz-opt-${qIdx}`).forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === correct) {
+                    btn.className = `quiz-opt-${qIdx} text-right px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 text-sm font-bold`;
+                } else if (idx === oIdx) {
+                    btn.className = `quiz-opt-${qIdx} text-right px-4 py-3 rounded-xl border-2 border-red-400 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm font-bold`;
+                } else {
+                    btn.className = `quiz-opt-${qIdx} text-right px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-darkCard/50 text-slate-400 text-sm font-medium`;
+                }
+            });
+
+            if (Object.keys(quizAnswers).length === currentStory.quiz.length) {
+                const score = currentStory.quiz.reduce((acc, q, i) => acc + (quizAnswers[i] === q.answer ? 1 : 0), 0);
+                const badge = document.getElementById('quizScoreBadge');
+                badge.textContent = `نتيجتك: ${score} من ${currentStory.quiz.length} ${score === currentStory.quiz.length ? '🎉 ممتاز!' : '👏 أحسنت!'}`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        // ==========================================
+        // 9. WRITE & SPEAK PRACTICE (DIFF & GRADING)
+        // ==========================================
+        let activeRecognition = null;
+        let recordingParaIdx = null;
+        let finalTranscript = '';
+
+        function normalizeToken(token) {
+            return token
+                .toLowerCase()
+                .replace(/["'“”’.,!?;:()—\-]/g, '')
+                .trim();
+        }
+
+        function getParagraphOriginalWords(pIdx) {
+            if (!currentStory || !currentStory.paragraphs[pIdx]) return [];
+            return currentStory.paragraphs[pIdx].words.map(pair => pair[0]);
+        }
+
+        function togglePracticePanel(pIdx, mode) {
+            const writePanel = document.getElementById(`write-panel-${pIdx}`);
+            const speakPanel = document.getElementById(`speak-panel-${pIdx}`);
+
+            if (mode === 'write') {
+                const isOpen = !writePanel.classList.contains('hidden');
+                speakPanel.classList.add('hidden');
+                if (recordingParaIdx === pIdx) stopRecognitionQuietly();
+                writePanel.classList.toggle('hidden', isOpen);
+            } else {
+                const isOpen = !speakPanel.classList.contains('hidden');
+                writePanel.classList.add('hidden');
+                if (isOpen && recordingParaIdx === pIdx) {
+                    stopRecognitionQuietly();
+                }
+                speakPanel.classList.toggle('hidden', isOpen);
+            }
+        }
+
+        function closeSpeakPanel(pIdx) {
+            if (recordingParaIdx === pIdx) stopRecognitionQuietly();
+            document.getElementById(`speak-panel-${pIdx}`).classList.add('hidden');
+        }
+
+        function renderDiffResult(containerId, originalWords, userInputText, labelPrefix) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const userTokens = userInputText
+                .split(/\s+/)
+                .map(normalizeToken)
+                .filter(Boolean);
+
+            const targetNorms = originalWords.map(normalizeToken);
+            let correctCount = 0;
+            let userPointer = 0;
+
+            const diffHtml = originalWords.map((origWord, i) => {
+                const target = targetNorms[i];
+                if (!target) {
+                    return `<span class="diff-word-correct">${origWord}</span>`;
+                }
+
+                // Check current pointer or small lookahead window for minor skips/extra words
+                let matched = false;
+                if (userTokens[userPointer] === target) {
+                    matched = true;
+                    userPointer++;
+                } else {
+                    for (let k = 1; k <= 2; k++) {
+                        if (userPointer + k < userTokens.length && userTokens[userPointer + k] === target) {
+                            matched = true;
+                            userPointer += k + 1;
+                            break;
+                        }
+                    }
+                    if (!matched && userPointer < userTokens.length) {
+                        userPointer++;
+                    }
+                }
+
+                if (matched) {
+                    correctCount++;
+                    return `<span class="diff-word-correct">${origWord}</span>`;
+                } else {
+                    const safeWord = origWord.replace(/'/g, "\\'");
+                    return `<span class="diff-word-wrong" onclick="speakSingleWord('${safeWord}', this)" title="اضغط لسماع النطق الصحيح">${origWord}</span>`;
+                }
+            }).join(' ');
+
+            const totalWords = originalWords.length || 1;
+            const percent = Math.round((correctCount / totalWords) * 100);
+
+            let barColor = 'bg-emerald-500';
+            let scoreTextColor = 'text-emerald-700 dark:text-emerald-400';
+            let badgeText = 'ممتاز! 🎉';
+            if (percent < 50) {
+                barColor = 'bg-rose-500';
+                scoreTextColor = 'text-rose-600 dark:text-rose-400';
+                badgeText = 'حاول مرة أخرى 💪';
+            } else if (percent < 85) {
+                barColor = 'bg-amber-500';
+                scoreTextColor = 'text-amber-600 dark:text-amber-400';
+                badgeText = 'جيد جداً! 👏';
+            }
+
+            container.innerHTML = `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-extrabold ${scoreTextColor}">${labelPrefix}: ${percent}%</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white dark:bg-darkCard border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200">${badgeText}</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                            ${correctCount} صحيحة من أصل ${totalWords} كلمة
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor} transition-all duration-500 rounded-full" style="width: ${percent}%"></div>
+                    </div>
+
+                    <!-- Corrected Paragraph -->
+                    <div class="pt-2 leading-loose text-base sm:text-lg" dir="ltr">
+                        ${diffHtml}
+                    </div>
+
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-1">
+                        💡 الكلمات المعلّمة <span class="text-rose-600 dark:text-rose-400 font-bold">باللون الأحمر</span> خاطئة أو ناقصة — اضغط على أي كلمة حمراء لسماع نطقها الصحيح فوراً.
+                    </p>
+                </div>
+            `;
+            container.classList.remove('hidden');
+        }
+
+        function checkWrittenParagraph(pIdx) {
+            const input = document.getElementById(`write-input-${pIdx}`).value.trim();
+            if (!input) {
+                showToast('اكتب الفقرة أولاً قبل الإرسال');
+                return;
+            }
+            const originalWords = getParagraphOriginalWords(pIdx);
+            renderDiffResult(`write-result-${pIdx}`, originalWords, input, 'درجة الكتابة');
+        }
+
+        function stopRecognitionQuietly() {
+            if (activeRecognition) {
+                try { activeRecognition.stop(); } catch (e) {}
+                activeRecognition = null;
+            }
+            if (recordingParaIdx !== null) {
+                const startBtn = document.getElementById(`rec-start-${recordingParaIdx}`);
+                const stopBtn = document.getElementById(`rec-stop-${recordingParaIdx}`);
+                const ind = document.getElementById(`rec-indicator-${recordingParaIdx}`);
+                if (startBtn) startBtn.classList.remove('hidden');
+                if (stopBtn) stopBtn.classList.add('hidden');
+                if (ind) {
+                    ind.classList.add('hidden');
+                    ind.classList.remove('inline-flex');
+                }
+            }
+            recordingParaIdx = null;
+        }
+
+        function startRecording(pIdx) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const resultEl = document.getElementById(`speak-result-${pIdx}`);
+
+            if (!SpeechRecognition) {
+                resultEl.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-semibold">
+                        عذراً، متصفحك الحالي لا يدعم ميزة التعرف على الصوت. يُنصح باستخدام متصفح <strong>Google Chrome</strong> أو <strong>Microsoft Edge</strong> لتجربة التسجيل الصوتي وتصحيح النطق.
+                    </div>
+                `;
+                resultEl.classList.remove('hidden');
+                return;
+            }
+
+            if (isSpeaking) stopAudio();
+            if (recordingParaIdx !== null) stopRecognitionQuietly();
+
+            recordingParaIdx = pIdx;
+            finalTranscript = '';
+
+            const transcriptBox = document.getElementById(`rec-transcript-box-${pIdx}`);
+            transcriptBox.textContent = '';
+            transcriptBox.classList.remove('hidden');
+            resultEl.classList.add('hidden');
+
+            const startBtn = document.getElementById(`rec-start-${pIdx}`);
+            const stopBtn = document.getElementById(`rec-stop-${pIdx}`);
+            const ind = document.getElementById(`rec-indicator-${pIdx}`);
+            startBtn.classList.add('hidden');
+            stopBtn.classList.remove('hidden');
+            ind.classList.remove('hidden');
+            ind.classList.add('inline-flex');
+
+            activeRecognition = new SpeechRecognition();
+            activeRecognition.lang = 'en-US';
+            activeRecognition.continuous = true;
+            activeRecognition.interimResults = true;
+
+            activeRecognition.onresult = (event) => {
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const txt = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += txt + ' ';
+                    } else {
+                        interim += txt;
+                    }
+                }
+                transcriptBox.textContent = (finalTranscript + interim).trim();
+            };
+
+            activeRecognition.onerror = () => {
+                showToast('تأكد من السماح للمتصفح باستخدام الميكروفون');
+                stopRecognitionQuietly();
+            };
+
+            activeRecognition.start();
+        }
+
+        function stopAndCheckRecording(pIdx) {
+            const transcriptBox = document.getElementById(`rec-transcript-box-${pIdx}`);
+            const spokenText = (transcriptBox ? transcriptBox.textContent : finalTranscript).trim();
+            stopRecognitionQuietly();
+
+            if (!spokenText) {
+                showToast('لم يتم التقاط أي صوت، حاول التحدث بوضوح');
+                return;
+            }
+            const originalWords = getParagraphOriginalWords(pIdx);
+            renderDiffResult(`speak-result-${pIdx}`, originalWords, spokenText, 'درجة النطق');
+        }
+    </script>
+</body>
+</html>
