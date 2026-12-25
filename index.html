@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>قصتي - تعلم الإنجليزية بالقصص الواقعية</title>
+  <title>قصتي - تعلم الإنجليزية بالقصص والروايات والمحادثات</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
@@ -92,31 +92,27 @@
       margin: 2px;
       padding: 2px 3px;
     }
-    .dark .diff-ok {
-      color: #4ade80;
-    }
+    .dark .diff-ok { color: #4ade80; }
     @keyframes pulse-ring {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
       70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
       100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
-    .recording-btn {
-      animation: pulse-ring 1.4s infinite;
-    }
+    .recording-btn { animation: pulse-ring 1.4s infinite; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
           ق
         </div>
         <div>
           <h1 class="font-extrabold text-lg leading-tight">قصتي</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">تعلّم الإنجليزية بالقصص والاستماع والكتابة والنطق</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">قصص وروايات ومحادثات طويلة — من المتوسط إلى المتقدم جداً</p>
         </div>
       </div>
 
@@ -133,33 +129,51 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Story Selector -->
-    <section>
-      <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-3">اختر قصة واقعية:</h2>
-      <div id="storyTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    <!-- Category & Level Filters -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap" id="categoryButtons">
+          <button data-cat="all" onclick="setCategory('all')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">الكل</button>
+          <button data-cat="story" onclick="setCategory('story')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">📖 قصص</button>
+          <button data-cat="novel" onclick="setCategory('novel')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">📚 روايات</button>
+          <button data-cat="dialogue" onclick="setCategory('dialogue')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition">💬 محادثات</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap" id="levelButtons">
+          <button data-lvl="all" onclick="setLevel('all')" class="lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">كل المستويات</button>
+          <button data-lvl="intermediate" onclick="setLevel('intermediate')" class="lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">متوسط</button>
+          <button data-lvl="upper-intermediate" onclick="setLevel('upper-intermediate')" class="lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">فوق المتوسط</button>
+          <button data-lvl="advanced" onclick="setLevel('advanced')" class="lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">متقدم</button>
+          <button data-lvl="very-advanced" onclick="setLevel('very-advanced')" class="lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">متقدم جداً</button>
+        </div>
+      </div>
+
+      <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1"></div>
     </section>
 
     <!-- Reader Card -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <!-- Story Header & Audio Controls -->
       <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span id="storyLevel" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-1.5"></span>
-            <h2 id="storyTitleEn" class="en-font text-2xl font-bold"></h2>
-            <p id="storyTitleAr" class="text-sm text-slate-600 dark:text-slate-400 font-semibold"></p>
+            <div class="flex items-center gap-2 flex-wrap mb-1.5">
+              <span id="itemCategoryBadge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100"></span>
+              <span id="itemLevelBadge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+            </div>
+            <h2 id="itemTitleEn" class="en-font text-2xl font-bold"></h2>
+            <p id="itemTitleAr" class="text-sm text-slate-600 dark:text-slate-400 font-semibold"></p>
           </div>
           <div class="text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
-            اضغط على أي كلمة إنجليزية لسماع نطقها فوراً 🔊
+            اضغط على أي كلمة لسماع نطقها فوراً دون نوافذ منبثقة 🔊
           </div>
         </div>
 
         <!-- Audio Player Bar -->
         <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-          <button id="playAllBtn" onclick="playFullStory()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold flex items-center gap-2 transition">
-            <span>▶</span> استماع للقصة
+          <button id="playAllBtn" onclick="playFullItem()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold flex items-center gap-2 transition">
+            <span>▶</span> استماع كامل
           </button>
           <button onclick="stopAudio()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition">
             ⏹ إيقاف
@@ -174,19 +188,28 @@
               <option value="1.2">سريع (1.2x)</option>
             </select>
             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-2">الصوت:</label>
-            <select id="voiceSelect" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 rounded-lg px-2 py-1.5 border-0 outline-none max-w-[160px]"></select>
+            <select id="voiceSelect" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 rounded-lg px-2 py-1.5 border-0 outline-none max-w-[170px]"></select>
           </div>
         </div>
       </div>
 
-      <!-- Story Paragraphs -->
-      <div id="storyContent" class="p-4 sm:p-6 space-y-8"></div>
+      <!-- Paragraphs / Turns -->
+      <div id="itemContent" class="p-4 sm:p-6 space-y-8"></div>
+    </section>
+
+    <!-- Key Vocabulary Section (Under every story, novel, and dialogue) -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h3 class="font-extrabold text-lg">🔑 أهم الكلمات والمصطلحات في هذا العمل</h3>
+        <span id="vocabCount" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"></span>
+      </div>
+      <div id="vocabContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- Quiz Section -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-lg">📝 اختبار فهم سريع للقصة</h3>
+        <h3 class="font-extrabold text-lg">📝 اختبار فهم سريع</h3>
         <span id="quizScore" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></span>
       </div>
       <div id="quizContainer" class="space-y-4"></div>
@@ -195,232 +218,254 @@
   </main>
 
   <footer class="text-center py-6 text-xs text-slate-500 dark:text-slate-400">
-    قصتي — منصة تفاعلية لتعلم اللغة الإنجليزية بالقصص الواقعية
+    قصتي — منصة تفاعلية لتعلم الإنجليزية بالقصص والروايات والمحادثات الطويلة
   </footer>
 
   <script>
-    const stories = [
+    const LEVEL_META = {
+      'intermediate': { label: 'متوسط', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' },
+      'upper-intermediate': { label: 'فوق المتوسط', cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300' },
+      'advanced': { label: 'متقدم', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300' },
+      'very-advanced': { label: 'متقدم جداً', cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300' }
+    };
+
+    const CAT_LABELS = {
+      story: '📖 قصة واقعية',
+      novel: '📚 فصل رواية',
+      dialogue: '💬 محادثة طويلة'
+    };
+
+    function parsePairs(str) {
+      return str.trim().split('|').map(pair => {
+        const idx = pair.indexOf(':');
+        return [pair.slice(0, idx).trim(), pair.slice(idx + 1).trim()];
+      });
+    }
+
+    const learningItems = [
+      // 1. STORY - INTERMEDIATE
       {
-        id: 'coffee',
-        level: 'مبتدئ',
-        levelClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
-        titleEn: 'A Morning Coffee',
-        titleAr: 'قهوة الصباح',
+        id: 'story-train',
+        category: 'story',
+        level: 'intermediate',
+        titleEn: 'The Delayed Night Train',
+        titleAr: 'قطار الليل المتأخر',
         paragraphs: [
           {
-            arFull: 'في كل صباح، يستيقظ عمر مبكراً ويمشي إلى المقهى الصغير بالقرب من منزله.',
-            words: [
-              ['Every', 'كل'], ['morning,', 'صباح'], ['Omar', 'عمر'], ['wakes', 'يستيقظ'],
-              ['up', '—'], ['early', 'مبكراً'], ['and', 'و'], ['walks', 'يمشي'],
-              ['to', 'إلى'], ['the', 'الـ'], ['small', 'صغير'], ['cafe', 'مقهى'],
-              ['near', 'بالقرب من'], ['his', 'ه'], ['house.', 'منزل']
-            ]
+            speaker: '',
+            arFull: 'في ليلة ماطرة من شهر نوفمبر، وصل طارق إلى المحطة المركزية قبل موعد القطار بعشرين دقيقة، متوقعاً رحلة هادئة إلى مسقط رأسه.',
+            words: parsePairs('On:في|a:—|rainy:ماطرة|November:نوفمبر|night,:ليلة|Tariq:طارق|arrived:وصل|at:إلى|the:الـ|central:المركزية|station:المحطة|twenty:عشرين|minutes:دقيقة|early,:مبكراً|expecting:متوقعاً|a:—|quiet:هادئة|journey:رحلة|home.:لمسقط رأسه')
           },
           {
-            arFull: 'يطلب كوباً من القهوة الساخنة ويجلس بجانب النافذة ليشاهد الناس في الشارع.',
-            words: [
-              ['He', 'هو'], ['orders', 'يطلب'], ['a', '—'], ['cup', 'كوب'],
-              ['of', 'من'], ['hot', 'ساخنة'], ['coffee', 'قهوة'], ['and', 'و'],
-              ['sits', 'يجلس'], ['by', 'بجانب'], ['the', 'الـ'], ['window', 'نافذة'],
-              ['to', 'لـ'], ['watch', 'يشاهد'], ['people', 'الناس'], ['on', 'في'],
-              ['the', 'الـ'], ['street.', 'شارع']
-            ]
+            speaker: '',
+            arFull: 'سرعان ما أعلنت مكبرات الصوت عن تأخر القطار بسبب عطل فني على المسار الشمالي، فجلس عشرات المسافرين في قاعة الانتظار بملل.',
+            words: parsePairs('Soon:سرعان ما|the:الـ|loudspeakers:مكبرات الصوت|announced:أعلنت|a:—|delay:تأخر|due:بسبب|to:إلى|a:—|technical:فني|fault:عطل|on:على|the:الـ|northern:الشمالي|track,:المسار|leaving:تاركاً|dozens:عشرات|of:من|passengers:المسافرين|waiting:ينتظرون|impatiently.:بملل')
           },
           {
-            arFull: 'اليوم، ابتسم له الباريستا وقال: «يومك سعيد يا صديقي، القهوة اليوم على حسابي».',
-            words: [
-              ['Today,', 'اليوم'], ['the', 'الـ'], ['barista', 'باريستا'], ['smiled', 'ابتسم'],
-              ['at', 'لـ'], ['him', 'ه'], ['and', 'و'], ['said,', 'قال'],
-              ['"Have', 'أتمنى لك'], ['a', '—'], ['great', 'سعيد'], ['day,', 'يوم'],
-              ['my', 'ي'], ['friend.', 'صديق'], ['This', 'هذه'], ['coffee', 'قهوة'],
-              ['is', 'تكون'], ['on', 'على'], ['me."', 'حسابي']
-            ]
+            speaker: '',
+            arFull: 'فتح طارق دفتر ملاحظاته وبدأ يراجع خطة مشروعه الجديد، ثم شارك مظلته ومقعده مع سيدة مسنة كانت تحمل حقيبة ثقيلة.',
+            words: parsePairs('Tariq:طارق|opened:فتح|his:ه|notebook:دفتر|and:و|reviewed:راجع|his:ه|project:مشروع|plan,:خطة|then:ثم|he:هو|shared:شارك|his:ه|umbrella:مظلة|and:و|bench:مقعد|with:مع|an:—|elderly:مسنة|woman:سيدة|carrying:تحمل|a:—|heavy:ثقيلة|bag.:حقيبة')
+          },
+          {
+            speaker: '',
+            arFull: 'خلال الحديث، اكتشف أنها كانت معلمة اللغة الإنجليزية التي درّسته في المرحلة الثانوية، فتحول التأخير المزعج إلى لقاء لا يُنسى.',
+            words: parsePairs('During:خلال|their:هما|chat,:حديث|he:هو|discovered:اكتشف|she:هي|was:كانت|the:الـ|English:الإنجليزية|teacher:معلمة|who:التي|had:قد|taught:درّس|him:ه|in:في|high:الثانوية|school,:المرحلة|turning:محولاً|an:—|annoying:مزعج|delay:تأخير|into:إلى|an:—|unforgettable:لا يُنسى|meeting.:لقاء')
           }
         ],
+        vocab: [
+          ['delayed', 'متأخر / مؤجل', 'The flight was delayed for two hours.'],
+          ['technical fault', 'عطل فني', 'Engineers fixed the technical fault quickly.'],
+          ['impatiently', 'بملل / بنفاد صبر', 'Customers waited impatiently at the counter.'],
+          ['review', 'يراجع / يعيد تقييم', 'Always review your notes before the exam.'],
+          ['elderly', 'مسن / كبير في السن', 'We offered our seats to the elderly guests.'],
+          ['unforgettable', 'لا يُنسى', 'Graduation was an unforgettable day.']
+        ],
         quiz: [
-          {
-            q: 'Where does Omar walk every morning?',
-            options: ['To the small cafe', 'To the big park', 'To the school'],
-            answer: 0
-          },
-          {
-            q: 'What does Omar order?',
-            options: ['Cold juice', 'Hot coffee', 'Green tea'],
-            answer: 1
-          },
-          {
-            q: 'What did the barista say about the coffee?',
-            options: ['It is expensive', 'It is on me', 'It is cold'],
-            answer: 1
-          }
+          { q: 'Why was the train delayed?', options: ['A technical fault on the track', 'Heavy snow in the city', 'A strike by drivers'], answer: 0 },
+          { q: 'Who was the elderly woman?', options: ['A neighbor', 'His former English teacher', 'A ticket inspector'], answer: 1 }
         ]
       },
+
+      // 2. NOVEL - UPPER-INTERMEDIATE
       {
-        id: 'wallet',
-        level: 'متوسط',
-        levelClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
-        titleEn: 'The Lost Wallet',
-        titleAr: 'المحفظة المفقودة',
+        id: 'novel-lighthouse',
+        category: 'novel',
+        level: 'upper-intermediate',
+        titleEn: 'Chapter I: Letters from the Lighthouse',
+        titleAr: 'الفصل الأول: رسائل من المنارة',
         paragraphs: [
           {
-            arFull: 'بينما كانت سارة تستقل الحافلة عائدة من العمل، لاحظت محفظة جلدية سوداء تحت المقعد الفارغ.',
-            words: [
-              ['While', 'بينما'], ['Sara', 'سارة'], ['was', 'كانت'], ['riding', 'تستقل'],
-              ['the', 'الـ'], ['bus', 'حافلة'], ['home', 'إلى المنزل'], ['from', 'من'],
-              ['work,', 'العمل'], ['she', 'هي'], ['noticed', 'لاحظت'], ['a', '—'],
-              ['black', 'سوداء'], ['leather', 'جلدية'], ['wallet', 'محفظة'], ['under', 'تحت'],
-              ['the', 'الـ'], ['empty', 'فارغ'], ['seat.', 'مقعد']
-            ]
+            speaker: '',
+            arFull: 'لم تكن المنارة القديمة مجرد برج حجري يقاوم الأمواج، بل كانت شاهداً صامتاً على عقود من الوعود التي كُتبت بالحبر ولم تُرسل أبداً.',
+            words: parsePairs('The:الـ|old:القديمة|lighthouse:المنارة|was:كانت|never:لم تكن|merely:مجرد|a:—|stone:حجرية|tower:برج|defying:يقاوم|the:الـ|surf,:الأمواج|but:بل|a:—|silent:صامتاً|witness:شاهداً|to:على|decades:عقود|of:من|promises:وعود|written:كُتبت|in:بـ|ink:حبر|and:و|never:لم|mailed.:تُرسل')
           },
           {
-            arFull: 'فتحتها بحذر لتجد بطاقة الهوية وبعض النقود، فقررت أن تعيدها إلى صاحبها في أقرب وقت.',
-            words: [
-              ['She', 'هي'], ['opened', 'فتحت'], ['it', 'ها'], ['carefully', 'بحذر'],
-              ['and', 'و'], ['found', 'وجدت'], ['an', '—'], ['ID', 'هوية'],
-              ['card', 'بطاقة'], ['and', 'و'], ['some', 'بعض'], ['cash.', 'النقود'],
-              ['She', 'هي'], ['decided', 'قررت'], ['to', 'أن'], ['return', 'تعيد'],
-              ['it', 'ها'], ['soon.', 'قريباً']
-            ]
+            speaker: '',
+            arFull: 'عندما ورثت نادية المفاتيح الصدئة من جدها، ظنت أن مهمتها ستنتهي خلال عطلة نهاية الأسبوع بعد جرد الأثاث وبيع العقار.',
+            words: parsePairs('When:عندما|Nadia:نادية|inherited:ورثت|the:الـ|rusty:الصدئة|keys:مفاتيح|from:من|her:ها|grandfather,:جد|she:هي|assumed:ظنت|her:ها|errand:مهمة|would:ستـ|end:تنتهي|within:خلال|a:—|weekend:نهاية أسبوع|after:بعد|cataloging:جرد|the:الـ|furniture.:الأثاث')
           },
           {
-            arFull: 'في اليوم التالي، التقت بالرجل في محطة الحافلات، وكان ممتناً للغاية لأمانتها ولطفها.',
-            words: [
-              ['The', 'الـ'], ['next', 'التالي'], ['day,', 'اليوم'], ['she', 'هي'],
-              ['met', 'التقت'], ['the', 'الـ'], ['man', 'رجل'], ['at', 'في'],
-              ['the', 'الـ'], ['bus', 'حافلات'], ['stop.', 'محطة'], ['He', 'هو'],
-              ['was', 'كان'], ['very', 'جداً'], ['grateful', 'ممتناً'], ['for', 'لـ'],
-              ['her', 'ها'], ['honesty.', 'أمانة']
-            ]
+            speaker: '',
+            arFull: 'غير أن صندوقاً خشبياً مخفياً خلف المدفأة كشف عن اثني عشر مظروفاً مختوماً بالشمع الأحمر، تحمل جميعها اسم ميناء أُغلق منذ نصف قرن.',
+            words: parsePairs('However,:غير أن|a:—|wooden:خشبياً|chest:صندوقاً|concealed:مخفياً|behind:خلف|the:الـ|hearth:المدفأة|revealed:كشف عن|twelve:اثني عشر|envelopes:مظروفاً|sealed:مختوماً|with:بـ|crimson:أحمر|wax,:شمع|each:كل|addressed:تحمل|to:إلى|a:—|harbor:ميناء|shut:أُغلق|half:نصف|a:—|century:قرن|ago.:مضى')
+          },
+          {
+            speaker: '',
+            arFull: 'ومع كل رسالة تقرأها في ضوء الفانوس المتذبذب، أدركت أن الحقيقة العائلية أعمق بكثير من الخرائط المرسومة على الجدران.',
+            words: parsePairs('With:مع|every:كل|letter:رسالة|she:هي|read:تقرأ|by:في|the:الـ|flickering:المتذبذب|lantern,:الفانوس|she:هي|realized:أدركت|that:أن|family:العائلية|truth:الحقيقة|ran:كانت|far:بكثير|deeper:أعمق|than:من|the:الـ|charts:الخرائط|sketched:المرسومة|on:على|the:الـ|walls.:الجدران')
           }
         ],
+        vocab: [
+          ['merely', 'مجرد / فحسب', 'That is merely a temporary solution.'],
+          ['inherit', 'يرث', 'She inherited a passion for astronomy.'],
+          ['concealed', 'مخفي / مستور', 'A hidden passage was concealed behind the shelf.'],
+          ['sealed', 'مختوم / مغلق بإحكام', 'The contract arrived in a sealed envelope.'],
+          ['flickering', 'متذبذب / وامض', 'We worked under a flickering streetlamp.'],
+          ['chart', 'خريطة / مخطط', 'Sailors studied the coastal chart carefully.']
+        ],
         quiz: [
-          {
-            q: 'Where did Sara find the wallet?',
-            options: ['In the office', 'Under a bus seat', 'At a restaurant'],
-            answer: 1
-          },
-          {
-            q: 'What was inside the wallet?',
-            options: ['Keys and photos', 'An ID card and cash', 'A book and a pen'],
-            answer: 1
-          },
-          {
-            q: 'How did the man feel the next day?',
-            options: ['Angry', 'Tired', 'Very grateful'],
-            answer: 2
-          }
+          { q: 'What did Nadia originally expect to do at the lighthouse?', options: ['Inventory furniture and sell it', 'Open a museum', 'Repair the lens'], answer: 0 },
+          { q: 'Where was the wooden chest hidden?', options: ['In the cellar', 'Behind the hearth', 'Under the dock'], answer: 1 }
         ]
       },
+
+      // 3. DIALOGUE - ADVANCED
       {
-        id: 'interview',
-        level: 'متوسط',
-        levelClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
-        titleEn: 'The Job Interview',
-        titleAr: 'مقابلة العمل',
+        id: 'dialogue-ethics',
+        category: 'dialogue',
+        level: 'advanced',
+        titleEn: 'Boardroom Debate: AI Governance & Accountability',
+        titleAr: 'نقاش مجلس الإدارة: حوكمة الذكاء الاصطناعي والمساءلة',
         paragraphs: [
           {
-            arFull: 'شعر كريم بالتوتر قبل مقابلته الأولى في شركة البرمجيات، لكنه أخذ نفساً عميقاً وتدرب على إجاباته.',
-            words: [
-              ['Karim', 'كريم'], ['felt', 'شعر'], ['nervous', 'بالتوتر'], ['before', 'قبل'],
-              ['his', 'ه'], ['first', 'أولى'], ['interview', 'مقابلة'], ['at', 'في'],
-              ['the', 'الـ'], ['software', 'برمجيات'], ['company,', 'شركة'], ['but', 'لكنه'],
-              ['he', 'هو'], ['took', 'أخذ'], ['a', '—'], ['deep', 'عميقاً'],
-              ['breath.', 'نفساً']
-            ]
+            speaker: 'Dr. Huda (Chair)',
+            arFull: 'قبل أن نعتمد نشر النظام الآلي في المستشفيات، علينا أن نواجه سؤالاً جوهرياً: من يتحمل المسؤولية القانونية عندما يخطئ نموذج التنبؤ؟',
+            words: parsePairs('Before:قبل|we:نحن|authorize:نعتمد|deploying:نشر|the:الـ|automated:الآلي|system:النظام|in:في|hospitals,:المستشفيات|we:علينا|must:أن|confront:نواجه|a:—|fundamental:جوهرياً|question::سؤالاً|who:من|bears:يتحمل|legal:القانونية|liability:المسؤولية|when:عندما|a:—|predictive:التنبؤ|model:نموذج|misfires?:يخطئ')
           },
           {
-            arFull: 'أثناء المقابلة، تحدث بثقة عن مشاريعه السابقة وكيف يحب حل المشكلات الصعبة مع الفريق.',
-            words: [
-              ['During', 'أثناء'], ['the', 'الـ'], ['interview,', 'مقابلة'], ['he', 'هو'],
-              ['spoke', 'تحدث'], ['confidently', 'بثقة'], ['about', 'عن'], ['his', 'ه'],
-              ['past', 'سابقة'], ['projects', 'مشاريع'], ['and', 'و'], ['how', 'كيف'],
-              ['he', 'هو'], ['loves', 'يحب'], ['solving', 'حل'], ['problems.', 'المشكلات']
-            ]
+            speaker: 'Marcus (CTO)',
+            arFull: 'التشخيص الخوارزمي لا يعمل بمعزل عن البشر؛ فالممارسة المعتمدة تشترط إشرافاً طبياً إلزامياً، مما يجعل المراجعة النهائية بيد الطبيب لا الخادم.',
+            words: parsePairs('Algorithmic:الخوارزمي|triage:التشخيص|does:لا|not:يـ|operate:يعمل|in:في|a:—|vacuum;:معزل|established:المعتمدة|protocol:الممارسة|mandates:تشترط|human:بشرياً|oversight,:إشرافاً|so:مما|final:النهائية|sign-off:المراجعة|remains:تظل|with:بيد|the:الـ|clinician,:الطبيب|not:لا|the:الـ|server.:الخادم')
           },
           {
-            arFull: 'بعد يومين فقط، وصله بريد إلكتروني يخبره بأنه تم قبوله في الوظيفة التي كان يحلم بها.',
-            words: [
-              ['Two', 'يومين'], ['days', 'أيام'], ['later,', 'بعد'], ['he', 'هو'],
-              ['received', 'تلقى'], ['an', '—'], ['email', 'بريد إلكتروني'], ['saying', 'يقول'],
-              ['he', 'هو'], ['got', 'حصل على'], ['the', 'الـ'], ['job', 'وظيفة'],
-              ['he', 'التي'], ['dreamed', 'حلم'], ['of.', 'بها']
-            ]
+            speaker: 'Samira (Legal Counsel)',
+            arFull: 'هذا الدفاع يضعف أمام المحاكم إذا كانت البيانات التدريبية متحيزة أو غير قابلة للتدقيق، لأن إخفاء التعقيد التقني لا يعفي الشركة من العناية الواجبة.',
+            words: parsePairs('That:هذا|defense:الدفاع|falters:يضعف|in:أمام|court:المحكمة|if:إذا|training:التدريبية|data:البيانات|is:كانت|biased:متحيزة|or:أو|opaque,:غامضة|since:لأن|obscuring:إخفاء|technical:التقني|complexity:التعقيد|does:لا|not:يعفي|absolve:يبرئ|due:الواجبة|diligence.:العناية')
+          },
+          {
+            speaker: 'Dr. Huda (Chair)',
+            arFull: 'إذن لنؤجل الإطلاق التجاري لحين نشر سجل شفاف للأخطاء وتأسيس صندوق تعويض مستقل، فالثقة العامة أغلى من سرعة الوصول إلى السوق.',
+            words: parsePairs('Then:إذن|let:دعنا|us:نـ|defer:نؤجل|commercial:التجاري|rollout:الإطلاق|until:حتى|we:نحن|publish:ننشر|an:—|auditable:شفافاً|error:للأخطاء|ledger:سجل|and:و|establish:نؤسس|an:—|independent:مستقلاً|redress:تعويض|fund;:صندوق|public:العامة|trust:الثقة|outweighs:تفوق|speed-to-market.:سرعة الوصول للسوق')
           }
         ],
+        vocab: [
+          ['authorize', 'يفوّض / يعتمد رسمياً', 'The board authorized the audit.'],
+          ['liability', 'مسؤولية قانونية', 'Contracts limit financial liability.'],
+          ['mandate', 'يشترط / يفرض إلزامياً', 'Safety regulations mandate inspections.'],
+          ['opaque', 'غامض / غير شفاف', 'Users distrust opaque algorithms.'],
+          ['absolve', 'يعفي / يبرئ من التزام', 'A disclaimer will not absolve negligence.'],
+          ['defer', 'يؤجل / يرجئ', 'We agreed to defer the vote.']
+        ],
         quiz: [
-          {
-            q: 'How did Karim feel before the interview?',
-            options: ['Bored', 'Nervous', 'Sleepy'],
-            answer: 1
-          },
-          {
-            q: 'What did he talk about confidently?',
-            options: ['His past projects', 'His favorite movie', 'His weekend trip'],
-            answer: 0
-          },
-          {
-            q: 'When did he get the good news?',
-            options: ['Two weeks later', 'Two hours later', 'Two days later'],
-            answer: 2
-          }
+          { q: 'What condition does Dr. Huda set before commercial rollout?', options: ['An auditable error ledger and redress fund', 'Lower server costs', 'Marketing exclusivity'], answer: 0 },
+          { q: 'What does Samira warn makes the defense weak in court?', options: ['Slow hardware', 'Biased or opaque training data', 'Longer meetings'], answer: 1 }
         ]
       },
+
+      // 4. NOVEL - VERY ADVANCED
       {
-        id: 'library',
-        level: 'متقدم',
-        levelClass: 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300',
-        titleEn: 'A Quiet Evening at the Library',
-        titleAr: 'مساء هادئ في المكتبة',
+        id: 'novel-cartographer',
+        category: 'novel',
+        level: 'very-advanced',
+        titleEn: 'Excerpts from The Cartographer’s Elegy',
+        titleAr: 'مقتطفات من مرثية الرسّام الجغرافي',
         paragraphs: [
           {
-            arFull: 'مع هطول المطر في الخارج، أصبحت مكتبة المدينة الملاذ الهادئ المثالي للتركيز والقراءة.',
-            words: [
-              ['As', 'مع'], ['rain', 'المطر'], ['fell', 'هطول'], ['outside,', 'في الخارج'],
-              ['the', 'الـ'], ['city', 'مدينة'], ['library', 'مكتبة'], ['became', 'أصبحت'],
-              ['the', 'الـ'], ['perfect', 'مثالي'], ['quiet', 'هادئ'], ['shelter', 'ملاذ'],
-              ['for', 'لـ'], ['focus', 'التركيز'], ['and', 'و'], ['reading.', 'القراءة']
-            ]
+            speaker: '',
+            arFull: 'في المدن التي شُيّدت فوق رفات الموانئ القديمة، لا تمحو الجغرافيا الذاكرة بقدر ما تعيد ترتيبها في طبقات صامتة لا يقرؤها سوى من أتقن الإصغاء.',
+            words: parsePairs('In:في|cities:مدن|erected:شُيّدت|atop:فوق|the:الـ|ossified:المتحجرة|remains:رفات|of:من|antiquated:القديمة|ports,:الموانئ|geography:الجغرافيا|seldom:نادراً ما|erases:تمحو|memory:الذاكرة|so:بقدر|much:ما|as:تعيد|rearranging:ترتيب|it:ها|into:في|strata:طبقات|audible:مسموعة|only:فقط|to:لـ|patient:صبور|scrutiny.:تمعن')
           },
           {
-            arFull: 'اكتشفت ليلى كتاباً قديماً عن تاريخ الفلك، وانغمست فيه لدرجة أنها لم تلاحظ مرور الوقت.',
-            words: [
-              ['Layla', 'ليلى'], ['discovered', 'اكتشفت'], ['an', '—'], ['old', 'قديماً'],
-              ['book', 'كتاباً'], ['about', 'عن'], ['astronomy', 'الفلك'], ['history', 'تاريخ'],
-              ['and', 'و'], ['lost', 'فقدت'], ['track', 'إحساس'], ['of', 'بـ'],
-              ['time', 'الوقت'], ['while', 'أثناء'], ['reading.', 'القراءة']
-            ]
+            speaker: '',
+            arFull: 'كان رسّام الخرائط يدرك أن كل خط كنتوري هو اعتراف متواضع بعجز الورق عن احتواء زمن يتسرب من بين الأصابع كالرمل الجاف.',
+            words: parsePairs('The:الـ|cartographer:رسّام الخرائط|knew:أدرك|that:أن|every:كل|contour:كنتوري|line:خط|was:كان|a:—|humble:متواضع|concession:اعتراف|to:بـ|paper’s:الورق|incapacity:عجز|to:عن|contain:احتواء|time:زمن|seeping:يتسرب|through:من بين|fingers:الأصابع|like:مثل|arid:الجاف|silt.:الطمي')
+          },
+          {
+            speaker: '',
+            arFull: 'ومع ذلك، واصل رسم الممرات المغمورة بإصرار عنيد، كأن التسمية الدقيقة قادرة على إنقاذ ما جرفه النسيان من الزوال التام.',
+            words: parsePairs('Yet:ومع ذلك|he:هو|persisted:واصل|in:في|etching:رسم|submerged:المغمورة|channels:الممرات|with:بـ|stubborn:عنيد|resolve,:إصرار|as:كأن|if:لو|exact:الدقيقة|nomenclature:التسمية|could:قادرة على|rescue:إنقاذ|what:ما|oblivion:النسيان|had:قد|nearly:كاد|consign:يسلّم|to:إلى|oblivion.:الفناء')
           }
         ],
+        vocab: [
+          ['erected', 'شُيّد / أُقيم', 'A monument was erected in the square.'],
+          ['antiquated', 'عتيق / متقادم', 'The archive preserves antiquated maps.'],
+          ['strata', 'طبقات (جيولوجية أو رمزية)', 'Cultural strata overlap in old capitals.'],
+          ['concession', 'إقرار / تنازل محدود', 'The clause is a concession to critics.'],
+          ['submerged', 'مغمور / غاطس', 'Submerged ruins lie beneath the bay.'],
+          ['nomenclature', 'منظومة التسمية / المصطلحات', 'Scientific nomenclature evolves over time.']
+        ],
         quiz: [
+          { q: 'According to the narrator, what does geography usually do to memory?', options: ['Rearranges it into strata', 'Destroys every trace', 'Translates it literally'], answer: 0 },
+          { q: 'Why did the cartographer keep etching submerged channels?', options: ['To preserve what oblivion nearly claimed', 'To tax coastal ships', 'To shorten travel maps'], answer: 0 }
+        ]
+      },
+
+      // 5. DIALOGUE - VERY ADVANCED
+      {
+        id: 'dialogue-macroeconomics',
+        category: 'dialogue',
+        level: 'very-advanced',
+        titleEn: 'Symposium: Sovereign Debt & Monetary Credibility',
+        titleAr: 'ندوة: الديون السيادية ومصداقية السياسة النقدية',
+        paragraphs: [
           {
-            q: 'What was the weather like outside?',
-            options: ['Sunny', 'Rainy', 'Windy'],
-            answer: 1
+            speaker: 'Prof. Haddad',
+            arFull: 'عندما تتراكم الديون المقومة بالعملات الأجنبية، يصبح التشديد النقدي المتأخر أداة فظة تضاعف الهشاشة المالية بدلاً من كبح التضخم الهيكلي.',
+            words: parsePairs('When:عندما|foreign-denominated:المقومة بالعملات الأجنبية|debt:الديون|compounds,:تتراكم|belated:المتأخر|monetary:النقدي|tightening:التشديد|becomes:يصبح|a:—|blunt:فظة|instrument:أداة|that:التي|amplifies:تضاعف|fragility:الهشاشة|rather:بدلاً|than:من|curbing:كبح|structural:الهيكلي|inflation.:التضخم')
           },
           {
-            q: 'What was the old book about?',
-            options: ['Cooking', 'Astronomy history', 'Sports'],
-            answer: 1
+            speaker: 'Elena (Central Banker)',
+            arFull: 'لكن التراخي في تثبيت التوقعات يآكل رأس المال الرمزي للبنك المركزي، وحين تتآكل المصداقية تصبح كل دورة رفع فائدة أكثر كلفة على الإنتاج.',
+            words: parsePairs('Yet:لكن|forbearance:التراخي|in:في|anchoring:تثبيت|expectations:التوقعات|erodes:يآكل|central-bank:البنك المركزي|equity,:رأس المال|and:و|once:حين|credibility:المصداقية|atrophies,:تتآكل|every:كل|hiking:رفع فائدة|cycle:دورة|exacts:تفرض|a:—|steeper:أكثر كلفة|toll:عبئاً|on:على|output.:الإنتاج')
+          },
+          {
+            speaker: 'Prof. Haddad',
+            arFull: 'الحل يكمن في التنسيق الموثوق بين الإصلاح الضريبي وإعادة هيكلة الآجال، لا في تحميل الفئات الأضعف كامل ثمن التكيف.',
+            words: parsePairs('The:الـ|remedy:الحل|lies:يكمن|in:في|credible:الموثوق|coordination:التنسيق|between:بين|fiscal:الضريبي|reform:الإصلاح|and:و|maturity:الآجال|restructuring,:إعادة هيكلة|not:لا|in:في|saddling:تحميل|vulnerable:الأضعف|households:الأسر|with:بـ|the:الـ|brunt:كامل ثمن|of:الـ|adjustment.:التكيف')
           }
+        ],
+        vocab: [
+          ['compounds', 'يتراكم / يتفاقم', 'Delay compounds fiscal risk.'],
+          ['blunt', 'فظ / غير دقيق الأثر', 'Tariffs are often a blunt tool.'],
+          ['forbearance', 'تراخٍ / ضبط النفس التنظيمي', 'Regulatory forbearance carries moral hazard.'],
+          ['atrophies', 'يضمر / يتآكل', 'Unused skills atrophy quickly.'],
+          ['saddling', 'تحميل عبء ثقيل', 'Avoid saddling startups with rigid debt.'],
+          ['brunt', 'الوطأة الأكبر / ثقل الضربة', 'Rural areas bore the brunt of the drought.']
+        ],
+        quiz: [
+          { q: 'What happens when central bank credibility atrophies?', options: ['Rate hikes cost more in output', 'Inflation disappears automatically', 'Foreign debt vanishes'], answer: 0 },
+          { q: 'What coordination does Prof. Haddad advocate?', options: ['Fiscal reform and maturity restructuring', 'Banning exports', 'Freezing all wages'], answer: 0 }
         ]
       }
     ];
 
-    let currentStoryIndex = 0;
+    let activeCategory = 'all';
+    let activeLevel = 'all';
+    let filteredIndices = learningItems.map((_, i) => i);
+    let currentItemIndex = 0;
     let showArabic = true;
     let fontSize = 18;
     let voices = [];
     let activeRecognition = null;
     let activeRecBtn = null;
     let activeRecIdx = null;
-    let isPlayingStory = false;
+    let isPlayingAll = false;
 
-    // Load voices
     function loadVoices() {
       voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
       const sel = document.getElementById('voiceSelect');
       sel.innerHTML = '';
-      if (voices.length === 0) {
+      if (!voices.length) {
         const opt = document.createElement('option');
         opt.value = '';
         opt.textContent = 'الصوت الافتراضي';
@@ -446,15 +491,13 @@
       utter.lang = 'en-US';
       utter.rate = parseFloat(document.getElementById('speedSelect').value) || 1;
       const vIdx = document.getElementById('voiceSelect').value;
-      if (vIdx !== '' && voices[vIdx]) {
-        utter.voice = voices[vIdx];
-      }
+      if (vIdx !== '' && voices[vIdx]) utter.voice = voices[vIdx];
       if (onEnd) utter.onend = onEnd;
       window.speechSynthesis.speak(utter);
     }
 
     function stopAudio() {
-      isPlayingStory = false;
+      isPlayingAll = false;
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       document.querySelectorAll('.word-ruby.playing').forEach(el => el.classList.remove('playing'));
     }
@@ -464,8 +507,8 @@
     }
 
     function normalizeToken(token) {
-      const numMap = { '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten' };
-      let t = token.toLowerCase().replace(/[^a-z0-9']/g, '');
+      const numMap = { '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten', '12': 'twelve', '20': 'twenty' };
+      let t = token.toLowerCase().replace(/[^a-z0-9'-]/g, '');
       if (numMap[t]) t = numMap[t];
       return t.replace(/'/g, '');
     }
@@ -486,38 +529,93 @@
       return 1 - dp[m][n] / Math.max(m, n);
     }
 
-    function renderStoryTabs() {
-      const container = document.getElementById('storyTabs');
-      container.innerHTML = stories.map((s, idx) => `
-        <button onclick="selectStory(${idx})" class="text-right p-3.5 rounded-2xl border transition ${
-          idx === currentStoryIndex
-            ? 'bg-blue-50 border-blue-500 dark:bg-blue-950/40 dark:border-blue-500 shadow-sm'
-            : 'bg-white border-slate-200 hover:border-blue-300 dark:bg-slate-900 dark:border-slate-800'
-        }">
-          <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1 ${s.levelClass}">${s.level}</span>
-          <div class="en-font font-bold text-sm leading-snug">${s.titleEn}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${s.titleAr}</div>
-        </button>
-      `).join('');
+    function updateFilterStyles() {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === activeCategory;
+        btn.className = `cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+          active ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200'
+        }`;
+      });
+      document.querySelectorAll('.lvl-btn').forEach(btn => {
+        const active = btn.dataset.lvl === activeLevel;
+        btn.className = `lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          active ? 'bg-slate-900 text-white dark:bg-blue-500 dark:text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200'
+        }`;
+      });
     }
 
-    function selectStory(idx) {
+    function setCategory(cat) {
+      activeCategory = cat;
+      applyFilters();
+    }
+
+    function setLevel(lvl) {
+      activeLevel = lvl;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      updateFilterStyles();
+      filteredIndices = learningItems
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => (activeCategory === 'all' || item.category === activeCategory) && (activeLevel === 'all' || item.level === activeLevel))
+        .map(({ idx }) => idx);
+
+      if (!filteredIndices.length) {
+        filteredIndices = learningItems.map((_, i) => i);
+      }
+      if (!filteredIndices.includes(currentItemIndex)) {
+        currentItemIndex = filteredIndices[0];
+      }
+      renderItemsGrid();
+      renderCurrentItem();
+    }
+
+    function renderItemsGrid() {
+      const grid = document.getElementById('itemsGrid');
+      grid.innerHTML = filteredIndices.map(idx => {
+        const item = learningItems[idx];
+        const meta = LEVEL_META[item.level];
+        const selected = idx === currentItemIndex;
+        return `
+          <button onclick="selectItem(${idx})" class="text-right p-3.5 rounded-2xl border transition ${
+            selected
+              ? 'bg-blue-50 border-blue-500 dark:bg-blue-950/40 dark:border-blue-500 shadow-sm'
+              : 'bg-slate-50/70 border-slate-200 hover:border-blue-300 dark:bg-slate-800/40 dark:border-slate-700'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${CAT_LABELS[item.category]}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.cls}">${meta.label}</span>
+            </div>
+            <div class="en-font font-bold text-sm leading-snug">${item.titleEn}</div>
+            <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${item.titleAr}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectItem(idx) {
       stopAudio();
       stopActiveRecording();
-      currentStoryIndex = idx;
-      renderStoryTabs();
-      renderStory();
+      currentItemIndex = idx;
+      renderItemsGrid();
+      renderCurrentItem();
     }
 
-    function renderStory() {
-      const story = stories[currentStoryIndex];
-      document.getElementById('storyLevel').className = `inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-1.5 ${story.levelClass}`;
-      document.getElementById('storyLevel').textContent = story.level;
-      document.getElementById('storyTitleEn').textContent = story.titleEn;
-      document.getElementById('storyTitleAr').textContent = story.titleAr;
+    function renderCurrentItem() {
+      const item = learningItems[currentItemIndex];
+      const meta = LEVEL_META[item.level];
 
-      const content = document.getElementById('storyContent');
-      content.innerHTML = story.paragraphs.map((p, pIdx) => {
+      document.getElementById('itemCategoryBadge').textContent = CAT_LABELS[item.category];
+      const lvlBadge = document.getElementById('itemLevelBadge');
+      lvlBadge.className = `inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${meta.cls}`;
+      lvlBadge.textContent = meta.label;
+
+      document.getElementById('itemTitleEn').textContent = item.titleEn;
+      document.getElementById('itemTitleAr').textContent = item.titleAr;
+
+      const content = document.getElementById('itemContent');
+      content.innerHTML = item.paragraphs.map((p, pIdx) => {
         const wordsHtml = p.words.map((w, wIdx) => `
           <span class="word-ruby" data-p="${pIdx}" data-w="${wIdx}" onclick="tapWord(this, '${cleanWord(w[0]).replace(/'/g, "\\'")}')">
             <span class="word-ar">${w[1]}</span>
@@ -528,10 +626,13 @@
         return `
           <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 bg-slate-50/40 dark:bg-slate-800/20 space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <span class="text-xs font-bold text-slate-400">فقرة ${pIdx + 1}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">${item.category === 'dialogue' ? 'متحدث' : 'فقرة'} ${pIdx + 1}</span>
+                ${p.speaker ? `<span class="en-font text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">${p.speaker}</span>` : ''}
+              </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <button onclick="playParagraph(${pIdx})" class="px-3 py-1 rounded-lg bg-blue-600/10 text-blue-700 dark:text-blue-300 hover:bg-blue-600/20 text-xs font-bold transition">
-                  🔊 استماع للفقرة
+                  🔊 استماع للجزء
                 </button>
                 <button onclick="toggleFullAr(${pIdx})" class="px-3 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-700/70 text-xs font-bold transition">
                   📖 الترجمة الكاملة
@@ -545,7 +646,6 @@
               ${p.arFull}
             </div>
 
-            <!-- Action Buttons for Practice -->
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
               <button onclick="toggleWriteBox(${pIdx})" class="px-3.5 py-1.5 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600/20 text-xs font-bold transition">
                 ✍️ تدريب الكتابة
@@ -555,10 +655,9 @@
               </button>
             </div>
 
-            <!-- Writing Practice Box -->
             <div id="writeBox-${pIdx}" class="hidden space-y-2.5 bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">اكتب الفقرة بالإنجليزية هنا:</label>
-              <textarea id="writeInput-${pIdx}" dir="ltr" rows="3" placeholder="Type the paragraph here..." class="en-font w-full p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-blue-500"></textarea>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">اكتب الجزء بالإنجليزية هنا:</label>
+              <textarea id="writeInput-${pIdx}" dir="ltr" rows="3" placeholder="Type the passage here..." class="en-font w-full p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-blue-500"></textarea>
               <div class="flex items-center gap-2">
                 <button onclick="checkWriting(${pIdx})" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                   إرسال وتصحيح
@@ -569,16 +668,32 @@
               </div>
             </div>
 
-            <!-- Recording Status -->
             <div id="recStatus-${pIdx}" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400"></div>
-
-            <!-- Result Feedback Box (Shared for Writing & Speaking) -->
             <div id="result-${pIdx}" class="hidden bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3"></div>
           </div>
         `;
       }).join('');
 
+      renderVocab();
       renderQuiz();
+    }
+
+    function renderVocab() {
+      const item = learningItems[currentItemIndex];
+      const container = document.getElementById('vocabContainer');
+      document.getElementById('vocabCount').textContent = `${item.vocab.length} كلمات ومصطلحات`;
+
+      container.innerHTML = item.vocab.map(([word, meaning, example]) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="speakText('${word.replace(/'/g, "\\'")}')" class="en-font font-extrabold text-sm text-blue-600 dark:text-blue-400 hover:underline text-left">
+              🔊 ${word}
+            </button>
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${meaning}</span>
+          </div>
+          <p dir="ltr" class="en-font text-xs text-slate-500 dark:text-slate-400 text-left">${example}</p>
+        </div>
+      `).join('');
     }
 
     function tapWord(el, word) {
@@ -589,24 +704,18 @@
     }
 
     function toggleFullAr(pIdx) {
-      const el = document.getElementById(`fullAr-${pIdx}`);
-      el.classList.toggle('hidden');
+      document.getElementById(`fullAr-${pIdx}`).classList.toggle('hidden');
     }
 
     function toggleArabic() {
       showArabic = !showArabic;
-      const btn = document.getElementById('toggleArBtn');
-      btn.textContent = showArabic ? 'إخفاء الترجمة' : 'إظهار الترجمة';
-      document.querySelectorAll('#storyContent [dir="ltr"]').forEach(el => {
-        el.classList.toggle('hide-ar', !showArabic);
-      });
+      document.getElementById('toggleArBtn').textContent = showArabic ? 'إخفاء الترجمة' : 'إظهار الترجمة';
+      document.querySelectorAll('#itemContent [dir="ltr"]').forEach(el => el.classList.toggle('hide-ar', !showArabic));
     }
 
     function changeFontSize(delta) {
       fontSize = Math.min(30, Math.max(14, fontSize + delta));
-      document.querySelectorAll('.word-en').forEach(el => {
-        el.style.fontSize = fontSize + 'px';
-      });
+      document.querySelectorAll('.word-en').forEach(el => { el.style.fontSize = fontSize + 'px'; });
     }
 
     function toggleTheme() {
@@ -616,12 +725,12 @@
     }
 
     function playParagraph(pIdx, onFinished) {
-      const story = stories[currentStoryIndex];
-      const p = story.paragraphs[pIdx];
+      const item = learningItems[currentItemIndex];
+      const p = item.paragraphs[pIdx];
       const text = p.words.map(w => w[0]).join(' ');
       stopAudio();
-
       if (!('speechSynthesis' in window)) return;
+
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
       utter.rate = parseFloat(document.getElementById('speedSelect').value) || 1;
@@ -631,10 +740,7 @@
       const wordEls = document.querySelectorAll(`.word-ruby[data-p="${pIdx}"]`);
       const charStarts = [];
       let pos = 0;
-      p.words.forEach(w => {
-        charStarts.push(pos);
-        pos += w[0].length + 1;
-      });
+      p.words.forEach(w => { charStarts.push(pos); pos += w[0].length + 1; });
 
       utter.onboundary = (e) => {
         if (e.name === 'word') {
@@ -653,31 +759,25 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function playFullStory() {
+    function playFullItem() {
       stopAudio();
-      isPlayingStory = true;
-      const story = stories[currentStoryIndex];
+      isPlayingAll = true;
+      const item = learningItems[currentItemIndex];
       let idx = 0;
       function next() {
-        if (!isPlayingStory || idx >= story.paragraphs.length) {
-          isPlayingStory = false;
+        if (!isPlayingAll || idx >= item.paragraphs.length) {
+          isPlayingAll = false;
           return;
         }
-        playParagraph(idx, () => {
-          idx++;
-          setTimeout(next, 350);
-        });
+        playParagraph(idx, () => { idx++; setTimeout(next, 350); });
       }
       next();
     }
 
-    // Writing practice
     function toggleWriteBox(pIdx) {
       const box = document.getElementById(`writeBox-${pIdx}`);
       box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) {
-        document.getElementById(`writeInput-${pIdx}`).focus();
-      }
+      if (!box.classList.contains('hidden')) document.getElementById(`writeInput-${pIdx}`).focus();
     }
 
     function checkWriting(pIdx) {
@@ -686,7 +786,6 @@
       evaluateAttempt(pIdx, userText, 'نتيجة تصحيح الكتابة');
     }
 
-    // Speech recognition practice
     function stopActiveRecording() {
       if (activeRecognition) {
         try { activeRecognition.stop(); } catch (e) {}
@@ -706,17 +805,13 @@
     }
 
     function toggleRecording(pIdx) {
-      if (activeRecIdx === pIdx) {
-        stopActiveRecording();
-        return;
-      }
+      if (activeRecIdx === pIdx) { stopActiveRecording(); return; }
       stopAudio();
       stopActiveRecording();
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const statusEl = document.getElementById(`recStatus-${pIdx}`);
       const btn = document.getElementById(`recBtn-${pIdx}`);
-
       if (!SpeechRecognition) {
         statusEl.classList.remove('hidden');
         statusEl.textContent = 'متصفحك لا يدعم ميزة التعرف على الصوت. يُرجى استخدام Google Chrome أو Microsoft Edge.';
@@ -727,7 +822,6 @@
       recognition.lang = 'en-US';
       recognition.continuous = true;
       recognition.interimResults = true;
-
       let finalTranscript = '';
 
       recognition.onstart = () => {
@@ -738,57 +832,45 @@
         btn.classList.add('recording-btn', 'bg-rose-600', 'text-white');
         btn.innerHTML = '⏹ إيقاف وتصحيح';
         statusEl.classList.remove('hidden');
-        statusEl.textContent = 'جاري الاستماع... اقرأ الفقرة بصوت واضح ثم اضغط إيقاف وتصحيح.';
+        statusEl.textContent = 'جاري الاستماع... اقرأ الجزء بصوت واضح ثم اضغط إيقاف وتصحيح.';
       };
 
       recognition.onresult = (event) => {
         let interim = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript + ' ';
-          } else {
-            interim += transcript;
-          }
+          if (event.results[i].isFinal) finalTranscript += transcript + ' ';
+          else interim += transcript;
         }
         statusEl.textContent = `سمعت: "${(finalTranscript + interim).trim()}"`;
       };
 
       recognition.onerror = (event) => {
         statusEl.classList.remove('hidden');
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          statusEl.textContent = 'تم حجب الميكروفون. تأكد من فتح الصفحة في رابط مباشر (مثل Chrome مباشرة) وليس داخل إطار معاينة.';
-        } else {
-          statusEl.textContent = `حدث خطأ أثناء التسجيل: ${event.error}`;
-        }
+        statusEl.textContent = (event.error === 'not-allowed' || event.error === 'service-not-allowed')
+          ? 'تم حجب الميكروفون. تأكد من فتح الصفحة في رابط مباشر وليس داخل إطار معاينة.'
+          : `حدث خطأ أثناء التسجيل: ${event.error}`;
         stopActiveRecording();
       };
 
       recognition.onend = () => {
         const resultText = finalTranscript.trim();
-        if (activeRecIdx === pIdx) {
-          stopActiveRecording();
-        }
-        if (resultText) {
-          evaluateAttempt(pIdx, resultText, 'نتيجة تصحيح النطق');
-        }
+        if (activeRecIdx === pIdx) stopActiveRecording();
+        if (resultText) evaluateAttempt(pIdx, resultText, 'نتيجة تصحيح النطق');
       };
 
-      try {
-        recognition.start();
-      } catch (e) {
+      try { recognition.start(); } catch (e) {
         statusEl.classList.remove('hidden');
         statusEl.textContent = 'تعذر تشغيل الميكروفون. تأكد من السماح للمتصفح باستخدام الميكروفون.';
       }
     }
 
     function evaluateAttempt(pIdx, userText, titleLabel) {
-      const story = stories[currentStoryIndex];
-      const expectedWordsRaw = story.paragraphs[pIdx].words.map(w => w[0]);
+      const item = learningItems[currentItemIndex];
+      const expectedWordsRaw = item.paragraphs[pIdx].words.map(w => w[0]);
       const expectedNorm = expectedWordsRaw.map(w => normalizeToken(w));
       const spokenTokens = userText.split(/\s+/).map(normalizeToken).filter(Boolean);
 
-      // LCS alignment so a skipped/extra word doesn't shift the whole paragraph
       const n = expectedNorm.length;
       const m = spokenTokens.length;
       const dp = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
@@ -802,11 +884,9 @@
 
       for (let i = n - 1; i >= 0; i--) {
         for (let j = m - 1; j >= 0; j--) {
-          if (isTokenMatch(expectedNorm[i], spokenTokens[j])) {
-            dp[i][j] = 1 + dp[i + 1][j + 1];
-          } else {
-            dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
-          }
+          dp[i][j] = isTokenMatch(expectedNorm[i], spokenTokens[j])
+            ? 1 + dp[i + 1][j + 1]
+            : Math.max(dp[i + 1][j], dp[i][j + 1]);
         }
       }
 
@@ -816,11 +896,8 @@
         if (isTokenMatch(expectedNorm[i], spokenTokens[j])) {
           matchedExpected.add(i);
           i++; j++;
-        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-          i++;
-        } else {
-          j++;
-        }
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+        else j++;
       }
 
       let correctCount = 0;
@@ -863,17 +940,16 @@
       `;
     }
 
-    // Quiz
     function renderQuiz() {
-      const story = stories[currentStoryIndex];
+      const item = learningItems[currentItemIndex];
       const container = document.getElementById('quizContainer');
-      document.getElementById('quizScore').textContent = `${story.quiz.length} أسئلة`;
+      document.getElementById('quizScore').textContent = `${item.quiz.length} أسئلة`;
 
-      container.innerHTML = story.quiz.map((item, qIdx) => `
+      container.innerHTML = item.quiz.map((qItem, qIdx) => `
         <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 space-y-2.5">
-          <div dir="ltr" class="en-font font-bold text-sm text-left">${qIdx + 1}. ${item.q}</div>
+          <div dir="ltr" class="en-font font-bold text-sm text-left">${qIdx + 1}. ${qItem.q}</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            ${item.options.map((opt, oIdx) => `
+            ${qItem.options.map((opt, oIdx) => `
               <button dir="ltr" onclick="answerQuiz(${qIdx}, ${oIdx}, this)" class="en-font text-left px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold hover:border-blue-400 transition">
                 ${opt}
               </button>
@@ -884,7 +960,7 @@
     }
 
     function answerQuiz(qIdx, oIdx, btn) {
-      const correct = stories[currentStoryIndex].quiz[qIdx].answer;
+      const correct = learningItems[currentItemIndex].quiz[qIdx].answer;
       const parent = btn.parentElement;
       parent.querySelectorAll('button').forEach((b, idx) => {
         b.disabled = true;
@@ -896,9 +972,7 @@
       });
     }
 
-    // Init
-    renderStoryTabs();
-    renderStory();
+    applyFilters();
   </script>
 </body>
 </html>
